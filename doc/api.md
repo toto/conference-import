@@ -513,7 +513,11 @@ fields (`floor`, `floor_label_en`, `area`, `tiles`, `map_pdf_url`) do not apply.
     "map_settings_url": "https://39c3.c3nav.de/api/v2/map/settings/",
     "location_url_template": "https://39c3.c3nav.de/l/{slug}/",
     "default_level_id": 1,
-    "location_id_to_slug": { "room-id": "hall-1" }
+    "location_id_to_slug": { "room-id": "hall-1" },
+    "positioning": {
+      "locate_url": "https://39c3.c3nav.de/api/v2/positioning/locate/",
+      "ibeacon_uuids": ["a142621a-2f42-09b3-245b-e1ac6356e9b0"]
+    }
   }
 }
 ```
@@ -532,6 +536,16 @@ describes its native schemas and guest access. `map_settings_url` provides the
 initial level, map bounds and tile-server URL; `levels_url` provides the current
 levels in c3nav's native format. These descriptors do not implement a native
 renderer or translate c3nav tiles into the static-map tile format.
+
+`positioning` is optional and present only when the c3nav instance supports
+beacon positioning. `ibeacon_uuids` lists the lowercase iBeacon proximity UUIDs
+to range (at most 20, the iOS region-monitoring limit; usually one per venue).
+Range every major/minor pair under each UUID (on iOS with
+`CLBeaconIdentityConstraint(uuid:)`) and POST the measurements to `locate_url`
+with `api_headers`; c3nav maps the major/minor pairs to positions on the server, so
+the beacon layout is not published here. `locate_url` defaults to
+`<api_base_url>positioning/locate/`. When `positioning` is absent, hide any
+"locate me" feature.
 
 `floors` is an optional configured metadata snapshot, sorted by `order_index`:
 

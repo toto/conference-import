@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "util";
 import { URL } from "url";
-import { Map as ConferenceMap, MapConfiguration, C3NavMap } from "../models/map";
+import { Map as ConferenceMap, MapConfiguration, C3NavMap, C3NavPositioning } from "../models/map";
 import { Session } from "../models";
 
 function httpUrl(value: string, field: string, directory = false): string {
@@ -23,6 +23,10 @@ function httpUrl(value: string, field: string, directory = false): string {
 function nonempty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** iOS can monitor at most 20 regions per app. */
+const MAX_IBEACON_UUIDS = 20;
 
 function levelId(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
@@ -92,15 +96,38 @@ export function normalizeMap(map: MapConfiguration, eventId: string): Conference
       throw new Error(`${prefix}: default_level_id must reference a configured floor`);
     }
   }
+  const { positioning: positioningConfig, ...connection } = config;
+  let positioning: C3NavPositioning | undefined;
+  if (positioningConfig !== undefined) {
+    if (!positioningConfig || typeof positioningConfig !== "object" || Array.isArray(positioningConfig)) {
+      throw new Error(`${prefix}: positioning must be an object`);
+    }
+    const raw = positioningConfig.ibeacon_uuids;
+    if (!Array.isArray(raw) || raw.length === 0 || !raw.every(nonempty)) {
+      throw new Error(`${prefix}: positioning.ibeacon_uuids must be a nonempty string array`);
+    }
+    const ibeacon_uuids = [...new Set(raw.map(uuid => uuid.trim().toLowerCase()))];
+    const invalid = ibeacon_uuids.find(uuid => !UUID_RE.test(uuid));
+    if (invalid !== undefined) throw new Error(`${prefix}: invalid iBeacon UUID '${invalid}'`);
+    if (ibeacon_uuids.length > MAX_IBEACON_UUIDS) {
+      throw new Error(`${prefix}: iOS can monitor at most ${MAX_IBEACON_UUIDS} beacon regions`);
+    }
+    positioning = {
+      locate_url: httpUrl(positioningConfig.locate_url ?? new URL("positioning/locate/", api_base_url).toString(),
+        `${prefix} positioning.locate_url`),
+      ibeacon_uuids,
+    };
+  }
   return {
     ...map, type: "map", event: eventId,
     c3nav: {
-      ...config, base_url, api_base_url,
+      ...connection, base_url, api_base_url,
       api_headers: { "X-API-Key": "anonymous" as const },
       levels_url: httpUrl(config.levels_url ?? new URL("mapdata/levels/", api_base_url).toString(), `${prefix} levels_url`),
       map_settings_url: httpUrl(config.map_settings_url ?? new URL("map/settings/", api_base_url).toString(), `${prefix} map_settings_url`),
       location_url_template: template,
       ...(floors === undefined ? {} : { floors: floors.map(floor => ({ ...floor })).sort((a, b) => a.order_index - b.order_index) }),
+      ...(positioning === undefined ? {} : { positioning }),
     },
   };
 }

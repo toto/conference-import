@@ -46,6 +46,14 @@ export interface C3NavFloor {
   on_top_of?: number | null
 }
 
+/** Indoor positioning via iBeacon ranging, resolved by c3nav's locate endpoint. */
+export interface C3NavPositioning {
+  /** Defaults to `{api_base_url}positioning/locate/`. */
+  locate_url: string
+  /** Lowercase iBeacon proximity UUIDs to range; c3nav maps major/minor to positions. */
+  ibeacon_uuids: string[]
+}
+
 export interface C3NavConnection {
   base_url: string
   api_base_url: string
@@ -58,6 +66,8 @@ export interface C3NavConnection {
   floors?: C3NavFloor[]
   default_level_id?: number
   location_id_to_slug?: Record<string, string>
+  /** Absent when the instance offers no beacon positioning. */
+  positioning?: C3NavPositioning
 }
 
 /** A complete, potentially multi-floor venue, rendered by c3nav. */
@@ -71,7 +81,9 @@ export type Map = StaticMap | C3NavMap;
 export type C3NavMapConfiguration = Omit<C3NavMap, "event" | "type" | "c3nav"> & {
   event?: string
   type?: "map"
-  c3nav: Pick<C3NavConnection, "base_url"> & Partial<Omit<C3NavConnection, "base_url">>
+  c3nav: Pick<C3NavConnection, "base_url"> & Partial<Omit<C3NavConnection, "base_url" | "positioning">> & {
+    positioning?: Partial<C3NavPositioning>
+  }
 };
 
 export type MapConfiguration = StaticMap | C3NavMapConfiguration;
