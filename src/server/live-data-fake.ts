@@ -37,6 +37,7 @@ function updateSession(session: Session, addTime: number): Session {
   newSession.enclosures = newSession.enclosures.map(e => {
     if (e.type !== 'livestream') return e;
     e.url = "https://artelive-lh.akamaihd.net/i/artelive_de@393591/master.m3u8"
+    e.mimetype = "application/x-mpegurl"
     return e;
   })
 

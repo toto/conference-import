@@ -197,9 +197,12 @@ An event is one chronologically delimited total of sessions. Like a yearly confe
  "lang": {
   "id": "de", "label_de": "Deutsch", "label_en": "German"
  },
-    "translated_langs": [{
-        "id": "en", "label_de": "Englisch", "label_en": "English"
-    }],
+ "translations": [{
+  "id": "en", "label_de": "Englisch", "label_en": "English"
+ }],
+ "captions": [{
+  "id": "de", "label_de": "Deutsch", "label_en": "German"
+ }],
  "speakers": [
   { "id": "rp13-speaker-81", "name": "Sascha Lobo" }
   //...
@@ -211,19 +214,44 @@ An event is one chronologically delimited total of sessions. Like a yearly confe
    "url": "http://example.com/files/live.m3u8",
    "mimetype": "application/x-mpegURL",
    "type": "livestream",
-   "languages": ["de", "en"]
-  }, 
+   "media": "video",
+   "audio_tracks": [{ "lang": "de", "translation": false }],
+   "languages": ["de"]
+  },
+  {
+   "url": "http://example.com/files/live-translated.m3u8",
+   "mimetype": "application/x-mpegURL",
+   "type": "livestream",
+   "media": "video",
+   "title": "Stage 7 (Translated)",
+   "audio_tracks": [{ "lang": "en", "translation": true }],
+   "languages": ["en"]
+  },
+  {
+   "url": "http://example.com/files/live-audio-translated.mp3",
+   "mimetype": "audio/mpeg",
+   "type": "livestream",
+   "media": "audio",
+   "audio_tracks": [{ "lang": "en", "translation": true }],
+   "languages": ["en"]
+  },
   {
    "url": "http://example.com/files/video.mp4",
    "mimetype": "video/mp4",
-   "type": "recording"
-   "languages": ["en"],
+   "type": "recording",
+   "media": "video",
+   "audio_tracks": [
+    { "lang": "de", "translation": false },
+    { "lang": "en", "translation": true }
+   ],
+   "languages": ["de", "en"],
    "thumbnail": "http://example.com/files/video_thumb.jpg"
   },
   {
    "url": "http://example.com/files/audio.mp3",
    "mimetype": "audio/mpeg",
    "type": "recording",
+   "media": "audio",
    "languages": ["de"],
    "thumbnail": "http://example.com/files/audio_cover.jpg"
   },
@@ -274,7 +302,11 @@ Optional fields:
 * `subtitle`
 * `will_be_recorded`, assume `false` if missing
 * `cancelled`, assume `false` if missing
-* `translated_langs`: Translations of this talk (subtitles, live translations). If present an Array of Dictionaries similar to `lang` field.
+* `translations`: Languages this talk is translated into (live interpretation, dubbed recordings). If present an Array of Dictionaries similar to `lang` field.
+* `captions`: Languages this talk is closed-captioned or subtitled in. If present an Array of Dictionaries similar to `lang` field.
+* `translated_langs`: **Deprecated**, use `translations` and `captions`. Translations of this talk (subtitles, live translations). If present an Array of Dictionaries similar to `lang` field.
+
+`translations` and `captions` don't depend on `enclosures`: a session can list them even if no stream is attached.
 * `subconference`: Object with `id` and `label` of the subconference. If `null` or not set the session belongs to the main conference.
 
 ### Enclosures
@@ -283,8 +315,10 @@ Enclosures list URLs of files including mime type.
 
 * **url:** Required, the URL of the enclosure
 * **mimetype:** Required, the MIME type of the enclosure.
-* **languags:** Optional, the ISO language codes of the audio or video (subtitle) languages in this file (can be multiple for streams with multiple audio tracks).
-* **type:**  Required; indicates the kind of enclosure present. Is one of `slides`, `recording`, `livestream`, `session-alternate`, `feedback-link`.
+* **type:**  Required; indicates the kind of enclosure present. Is one of `slides`, `recording`, `livestream`.
+* **media:** Optional; `audio` or `video`. HLS streams use `application/x-mpegURL` for both, so check this first and fall back to the mimetype if it is missing.
+* **audio_tracks:** Optional; the audio tracks of a `livestream` or `recording`, each `{ "lang": "<ISO code>", "translation": <bool> }`. `translation` is `true` for a live translation or dub and `false` for the original audio. A live translation stream is its own `livestream` enclosure with a single track where `translation` is `true`; a recording or multi-track stream lists every track.
+* **languages:** Optional, the ISO language codes of the audio or video (subtitle) languages in this file (can be multiple for streams with multiple audio tracks). If `audio_tracks` is set this contains the same language codes, for older clients.
 * **thumbnail:**  Optional; URL of a thumbnail imaged that can be used as a cover or video thumbnail for the enclosure. E.g. a video thumbnail for video enclosures, a cover for audio content or an image of the first slide for the slides.
 
 ### Links
