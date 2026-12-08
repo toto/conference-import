@@ -29,7 +29,12 @@ export interface Session extends MiniSession {
   format?: Format
   level?: Level 
   lang: Language
+  /** @deprecated Use `translations` (and `captions`) instead. */
   translated_langs?: Language[]
+  /** Languages this session is translated into (live interpretation or dubbed recordings). Independent of enclosures. */
+  translations?: Language[]
+  /** Languages this session is closed-captioned / subtitled in. Independent of enclosures. */
+  captions?: Language[]
   speakers: MiniSpeaker[]
   will_be_recorded?: boolean
   cancelled?: boolean

@@ -253,7 +253,8 @@ Referential integrity is **best effort**. A reference MAY point to an ID that is
 target collection, so clients MUST handle that. The embedded fields are enough to render a
 list row without a second request.
 
-`Session.format`, `Session.level`, `Session.lang` and `Session.translated_langs[]` are
+`Session.format`, `Session.level`, `Session.lang`, `Session.translations[]`,
+`Session.captions[]` and the deprecated `Session.translated_langs[]` are
 `{id, label_en, label_de?}` objects with no collection endpoint. `lang.id` is an ISO 639-1
 code.
 
@@ -268,8 +269,11 @@ Required fields are in **bold**. For types and the full list, see `openapi.yaml`
 **Session**: **`type`**, **`id`**, **`event`**, **`title`**, **`abstract`**,
 **`description`**, **`url`**, **`track`**, **`lang`**, **`speakers[]`**,
 **`enclosures[]`**, **`links[]`**, `subtitle`, `description_format`, `begin`, `end`,
-`duration`, `day`, `location`, `format`, `level`, `translated_langs[]`, `subconference`,
+`duration`, `day`, `location`, `format`, `level`, `translations[]`, `captions[]`,
+`translated_langs[]` (deprecated, use `translations[]`), `subconference`,
 `will_be_recorded`, `cancelled` (absent means `false`), `related_sessions[]`.
+`translations[]` and `captions[]` list the languages a session is translated into or
+captioned in. They don't depend on `enclosures[]`: a session can list them without any stream.
 
 **Speaker**: **`type`** (`speaker`), **`id`**, **`event`**, **`name`**, **`url`**
 (string or `null`), **`links[]`**, **`sessions[]`**, `photo`, `organization`,
@@ -298,8 +302,13 @@ when `darkColor` is missing.
 - Clients MUST tolerate unknown values. Treat an unknown `service` as `web`.
 
 **Enclosure** (session media): **`url`**, **`mimetype`**, **`type`** (`slides`,
-`recording` or `livestream`), `title`, `thumbnail`, `languages[]`. Livestreams are
-typically HLS (`application/x-mpegurl`) and recordings are typically `video/mp4`.
+`recording` or `livestream`), `media` (`audio` or `video`), `title`, `thumbnail`,
+`audio_tracks[]` (`{lang, translation}`), `languages[]`. Livestreams are typically HLS
+(`application/x-mpegurl`) and recordings are typically `video/mp4`. Because HLS uses the
+same mimetype for audio and video, check `media` first and fall back to `mimetype`.
+A live translation stream is a separate `livestream` enclosure with one audio track where
+`translation` is `true`. Recordings and multi-track streams list every audio track.
+`languages[]` repeats the `audio_tracks[]` language codes for older clients.
 
 **POI**: **`type`**, **`id`**, **`event`**, **`label_en`**, **`category`**,
 **`positions[]`** (`{map: mapId, x, y}`, in pixels of the map image, at most one entry per map),

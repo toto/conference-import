@@ -539,12 +539,38 @@ components:
         type:
           type: string
           enum: [slides, recording, livestream]
+        media:
+          type: string
+          enum: [audio, video]
+          description: |
+            Audio-only or video. Needed because HLS uses `application/x-mpegurl` for
+            both. When absent, clients derive it from `mimetype`.
         title: { type: string }
         thumbnail: { type: string, format: uri }
+        audio_tracks:
+          type: array
+          description: |
+            Audio tracks of a `livestream` or `recording`. A live translation stream has
+            a single track with `translation: true`; a multi-track stream or VOD lists
+            every track.
+          items: { $ref: '#/components/schemas/AudioTrack' }
         languages:
           type: array
-          description: Audio/subtitle languages contained in the media.
+          description: |
+            Audio/subtitle languages contained in the media. When `audio_tracks` is set,
+            this holds the same language codes, for older clients.
           items: { $ref: '#/components/schemas/LanguageCode' }
+      additionalProperties: true
+
+    AudioTrack:
+      type: object
+      description: One audio language of a stream or recording.
+      required: [lang, translation]
+      properties:
+        lang: { $ref: '#/components/schemas/LanguageCode' }
+        translation:
+          type: boolean
+          description: "`true` for a live translation or dub, `false` for the session's original audio."
       additionalProperties: true
 
     # ---------- resources ----------
@@ -698,7 +724,21 @@ components:
           $ref: '#/components/schemas/Language'
         translated_langs:
           type: array
-          description: Languages available via live translation or subtitles.
+          deprecated: true
+          description: Deprecated, use `translations` and `captions`. Languages available via live translation or subtitles.
+          items: { $ref: '#/components/schemas/Language' }
+        translations:
+          type: array
+          description: |
+            Languages this session is translated into (live interpretation or dubbed
+            recordings). Independent of `enclosures`: a session can list translations
+            without any stream enclosure.
+          items: { $ref: '#/components/schemas/Language' }
+        captions:
+          type: array
+          description: |
+            Languages this session is closed-captioned or subtitled in. Independent of
+            `enclosures`.
           items: { $ref: '#/components/schemas/Language' }
         subconference:
           allOf: [{ $ref: '#/components/schemas/Subconference' }]
