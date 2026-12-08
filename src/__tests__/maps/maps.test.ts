@@ -84,6 +84,23 @@ test("allows discovery without a floor snapshot and explicit deployment endpoint
   expect(map.c3nav.floors).toBeUndefined();
 });
 
+test("normalizes iBeacon positioning: lowercases, deduplicates and defaults locate_url", () => {
+  const input: C3NavMapConfiguration = { ...descriptor, c3nav: { ...descriptor.c3nav, positioning: {
+    ibeacon_uuids: [" A142621A-2F42-09B3-245B-E1AC6356E9B0", "a142621a-2f42-09b3-245b-e1ac6356e9b0", "6D4E4BB0-1E8F-4F8B-9C6A-2B5C8E3D7F10"],
+  } } };
+  const map = normalizeMap(input, "test") as C3NavMap;
+  expect(map.c3nav.positioning).toEqual({
+    locate_url: "https://maps.example.test/congress/api/v2/positioning/locate/",
+    ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0", "6d4e4bb0-1e8f-4f8b-9c6a-2b5c8e3d7f10"],
+  });
+  expect(input.c3nav.positioning?.ibeacon_uuids).toHaveLength(3);
+  expect(normalizeMap(descriptor, "test")).not.toHaveProperty("c3nav.positioning");
+  const explicit = normalizeMap({ ...descriptor, c3nav: { ...descriptor.c3nav, positioning: {
+    locate_url: "https://api.example.test/locate", ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"],
+  } } }, "test") as C3NavMap;
+  expect(explicit.c3nav.positioning?.locate_url).toBe("https://api.example.test/locate");
+});
+
 test.each([
   [{ base_url: "" }, /base_url/],
   [{ base_url: "javascript:alert(1)" }, /HTTP/],
@@ -97,6 +114,13 @@ test.each([
   [{ floors: [{ ...descriptor.c3nav.floors?.[0], on_top_of: 20 }] }, /cyclic/],
   [{ default_level_id: 0 }, /positive/],
   [{ default_level_id: 999 }, /configured floor/],
+  [{ positioning: { ibeacon_uuids: ["not-a-uuid"] } }, /invalid iBeacon UUID/],
+  [{ positioning: { ibeacon_uuids: ["a142621a2f4209b3245be1ac6356e9b0"] } }, /invalid iBeacon UUID/],
+  [{ positioning: { ibeacon_uuids: [] } }, /ibeacon_uuids/],
+  [{ positioning: { ibeacon_uuids: "a142621a-2f42-09b3-245b-e1ac6356e9b0" } }, /ibeacon_uuids/],
+  [{ positioning: {} }, /ibeacon_uuids/],
+  [{ positioning: { ibeacon_uuids: Array.from({ length: 21 }, (_, i) => `a142621a-2f42-09b3-245b-${String(i).padStart(12, "0")}`) } }, /at most 20/],
+  [{ positioning: { ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"], locate_url: "ftp://example.test/" } }, /locate_url/],
 ])("rejects invalid c3nav configuration %j", (override, error) => {
   expect(() => normalizeMap({ ...descriptor, c3nav: { ...descriptor.c3nav, ...override } } as C3NavMapConfiguration, "test")).toThrow(error);
 });
@@ -174,6 +198,10 @@ test("39C3 exposes all verified main and intermediate levels alongside existing 
   expect(map.c3nav.floors?.filter(floor => floor.on_top_of == null)).toHaveLength(6);
   expect(map.c3nav.floors?.find(floor => floor.id === 62)?.level_index).toBe("-1");
   expect(map.c3nav.default_level_id).toBe(1);
+  expect(map.c3nav.positioning).toEqual({
+    locate_url: "https://39c3.c3nav.de/api/v2/positioning/locate/",
+    ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"],
+  });
   const app = buildApp(new Map([["39c3", new EventDataStore(data)]]));
   const server = await new Promise<http.Server>((resolve, reject) => {
     const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
