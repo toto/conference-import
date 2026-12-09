@@ -92,9 +92,21 @@ export async function loadVocLiveStreams(
   const conferences = await axios.default.get(streamApiUrl);
   const streams = parseVocStreams(conferences.data, slug, mediaType, streamType);
   if (audioStreamType && mediaType !== VocLiveMediaType.audio) {
-    return streams.concat(parseVocStreams(conferences.data, slug, VocLiveMediaType.audio, audioStreamType));
+    return streams.concat(audioStreamsWithFallback(conferences.data, slug, audioStreamType));
   }
   return streams;
+}
+
+/** Audio streams in the preferred type; rooms that don't offer it (current VOC setups only publish
+ *  audio as HLS) fall back to HLS audio. */
+export function audioStreamsWithFallback(json: any, slug: string, preferredType: VocLiveStreamType): VocStream[] {
+  const preferred = parseVocStreams(json, slug, VocLiveMediaType.audio, preferredType);
+  if (preferredType === VocLiveStreamType.hls) return preferred;
+  const key = (s: VocStream) => `${s.roomSlug}-${s.translated}`;
+  const covered = new Set(preferred.map(key));
+  const fallback = parseVocStreams(json, slug, VocLiveMediaType.audio, VocLiveStreamType.hls)
+    .filter(s => !covered.has(key(s)));
+  return preferred.concat(fallback);
 }
 
 /** VOC does not say which language a translated stream is in, use the CCC convention de <-> en. */

@@ -6,19 +6,19 @@ interface VocConference {
   acronym: string;
 }
 
-interface VocVideo {
+export interface VocVideo {
   guid: string;
   poster_url: string;
   link: string;
   recordings: VocRecording[];
 }
 
-interface VocRecording {
+export interface VocRecording {
   folder: "webm-hd" | "webm-sd" | "h264-sd" | "h264-hd";
   high_quality: boolean;
   recording_url: string;
   mime_type: string;
-  language: "eng" | "deu" | "eng-deu"
+  language: string // e.g. "eng", "deu", "eng-deu"
 }
 
 
@@ -60,17 +60,19 @@ function addReliveEnclosure(relive: VocReliveStream, session: Session, useMp4 = 
   return result;
 }
 
-function addRecordingEnclosure(video: VocVideo, session: Session): Session {
+export function addRecordingEnclosure(video: VocVideo, session: Session): Session {
   const result = session;
 
-  const orderedRecordings = video.recordings.sort(r => r.high_quality ? -1 : 1);
-  const resultRecording: VocRecording | undefined = orderedRecordings.find(recording => {
-    if ((session.lang.id === "de" && recording.language === "deu") ||
-      (session.lang.id === "en" && recording.language === "eng")) {
-      return recording.mime_type === "video/mp4";
-    }
-    return false;
-  });
+  // Prefer HD, then a recording in the session language (also multi-language recordings like `eng-deu`),
+  // falling back to any mp4 (e.g. when the schedule language doesn't match the actual talk)
+  const vocLanguage = session.lang.id === "de" ? "deu" : session.lang.id === "en" ? "eng" : undefined;
+  const mp4Recordings = video.recordings
+    .filter(r => r.mime_type === "video/mp4" && !r.recording_url.includes("slides"))
+    .sort((a, b) => (a.high_quality === b.high_quality ? 0 : a.high_quality ? -1 : 1));
+  const resultRecording: VocRecording | undefined =
+    mp4Recordings.find(r => r.language === vocLanguage)
+    ?? mp4Recordings.find(r => vocLanguage !== undefined && r.language.split("-").includes(vocLanguage))
+    ?? mp4Recordings[0];
 
   if (resultRecording) {
     const enclosure: Enclosure = {

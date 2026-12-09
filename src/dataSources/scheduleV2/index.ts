@@ -73,18 +73,44 @@ async function singleSourceData(event: ConferenceModel.Event, days: ConferenceMo
   parsed.subconferences.forEach(s => subconferencesMap.set(s.id, s));
   result.subconferences = Array.from(subconferencesMap.values());
 
-  if (source.voc?.slug) {
-    const vocStreams = await loadVocLiveStreams(source.voc.slug, VocLiveMediaType.video, VocLiveStreamType.hls, source.voc.liveStreamApiUrl);
-    console.debug(`ScheduleV2: Loaded ${vocStreams.length} live streams from VOC for VOC '${source.voc.slug}'`);
-    result.sessions = addLiveStreamEnclosures(result.sessions, vocStreams, parsed.locationIdToStreamId);
+  result.sessions = await addVocData(result.sessions, source, parsed.locationIdToStreamId);
 
+  console.log(`ScheduleV2: ${result.sessions.length} sessions, ${result.speakers.length} speakers from ${source.scheduleURL}`);
+  return result;
+}
+
+/**
+ * Adds VOC live streams, media.ccc.de recordings and (optionally) ReLive recordings.
+ * Each step is optional: if VOC has no data for the conference yet (e.g. before the event
+ * media.ccc.de answers 404) the sessions are imported without it instead of failing the import.
+ */
+export async function addVocData(sessions: ConferenceModel.Session[], source: ScheduleV2DataSourceFormat, locationIdToStreamId: Record<string, string>): Promise<ConferenceModel.Session[]> {
+  const slug = source.voc?.slug;
+  if (!slug) return sessions;
+  let result = sessions;
+
+  try {
+    const vocStreams = await loadVocLiveStreams(slug, VocLiveMediaType.video, VocLiveStreamType.hls, source.voc?.liveStreamApiUrl);
+    console.debug(`ScheduleV2: Loaded ${vocStreams.length} live streams from VOC for '${slug}'`);
+    result = addLiveStreamEnclosures(result, vocStreams, locationIdToStreamId);
+  } catch (error) {
+    console.warn(`ScheduleV2: Could not load VOC live streams for '${slug}': ${error}`);
+  }
+
+  try {
     // Hub based schedules use the same GUIDs as media.ccc.de
-    result.sessions = await addRecordingEnclosues(source.voc.slug, result.sessions, true);
-    if (source.voc.useReliveRecordings === true) {
-      result.sessions = await addReliveEnclosures(source.voc.slug, result.sessions);
+    result = await addRecordingEnclosues(slug, result, true);
+  } catch (error) {
+    console.warn(`ScheduleV2: Could not load media.ccc.de recordings for '${slug}': ${error}`);
+  }
+
+  if (source.voc?.useReliveRecordings === true) {
+    try {
+      result = await addReliveEnclosures(slug, result);
+    } catch (error) {
+      console.warn(`ScheduleV2: Could not load VOC ReLive recordings for '${slug}': ${error}`);
     }
   }
 
-  console.log(`ScheduleV2: ${result.sessions.length} sessions, ${result.speakers.length} speakers from ${source.scheduleURL}`);
   return result;
 }

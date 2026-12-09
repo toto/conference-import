@@ -45,7 +45,10 @@ including speakers from its `persons` list. Configuration matches `scheduleJSON`
 set, VOC live streams (matched by the room's `stream.id`, then by room name) and
 media.ccc.de recordings (by GUID) are attached; `voc.useReliveRecordings`
 enables ReLive. Meta/break events and `REJECTED`/`WITHDRAWN`/`DELETED` events
-are skipped; `CANCELED` events are imported with `cancelled: true`.
+are skipped; `CANCELED` events are imported with `cancelled: true`. Free-text
+event places (events without a room) become non-stage locations. Missing VOC
+data (e.g. media.ccc.de answering 404 before the event) is logged and skipped
+instead of failing the import.
 
 ## c3nav indoor maps
 

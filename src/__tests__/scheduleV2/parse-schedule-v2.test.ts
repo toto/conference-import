@@ -3,7 +3,7 @@ import * as path from "path";
 import { parseScheduleV2 } from "../../dataSources/scheduleV2";
 import { localizedString, absoluteUrl, ScheduleV2Data } from "../../dataSources/scheduleV2/converters";
 import { ScheduleV2DataSourceFormat } from "../../dataSources/scheduleV2/dataFormat";
-import { addLiveStreamEnclosures, parseVocStreams } from "../../dataSources/voc-live/voc-live";
+import { addLiveStreamEnclosures, audioStreamsWithFallback, parseVocStreams, VocLiveStreamType } from "../../dataSources/voc-live/voc-live";
 
 const fixture: ScheduleV2Data = JSON.parse(fs.readFileSync(
   path.join(__dirname, "..", "fixtures", "scheduleV2", "schedule.v2.json"), "utf8"));
@@ -67,8 +67,9 @@ describe("schedule v2", () => {
 
   it("parses rooms, stream ids and subconferences", () => {
     const { locations, locationIdToStreamId, subconferences } = parse();
-    expect(locations.map(l => l.label_en)).toEqual(["access", "distribute", "fork", "inspect", "modify", "Späti x Komona"]);
-    expect(locations.every(l => l.is_stage)).toBe(true);
+    expect(locations.map(l => l.label_en)).toEqual(["access", "distribute", "fork", "inspect", "modify", "Späti x Komona", "t.b.d."]);
+    expect(locations.map(l => l.is_stage)).toEqual([true, true, true, true, true, true, false]);
+    expect(locations.map(l => l.order_index)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(locationIdToStreamId[ACCESS_ROOM]).toBe("access");
     expect(subconferences).toEqual([{ type: "subconference", id: "spaetverkauf", label: "Spätverkauf", event: "40c3" }]);
 
@@ -161,5 +162,27 @@ describe("schedule v2 helpers", () => {
     expect(absoluteUrl("/foo/", "https://events.ccc.de/congress/2026/hub/")).toBe("https://events.ccc.de/foo/");
     expect(absoluteUrl("https://a.test/x", "https://events.ccc.de/")).toBe("https://a.test/x");
     expect(absoluteUrl("/foo/", undefined)).toBe("/foo/");
+  });
+});
+
+describe("VOC live audio streams", () => {
+  const stream = (type: string, isTranslated: boolean, urls: Record<string, { url: string }>) => ({ type, isTranslated, display: `${type} ${isTranslated}`, urls });
+  const vocJson = [{
+    slug: "40c3",
+    groups: [{ rooms: [{
+      slug: "access", schedulename: "access", thumb: "",
+      streams: [
+        stream("audio", false, { hls: { url: "https://example.test/native.m3u8" }, mp3: { url: "https://example.test/native.mp3" } }),
+        stream("audio", true, { hls: { url: "https://example.test/translated.m3u8" } }),
+      ],
+    }] }],
+  }];
+
+  it("prefers mp3 audio and falls back to HLS audio", () => {
+    const streams = audioStreamsWithFallback(vocJson, "40c3", VocLiveStreamType.mp3);
+    expect(streams.map(s => [s.streamUrl, s.mimetype, s.media])).toEqual([
+      ["https://example.test/native.mp3", "audio/mpeg", "audio"],
+      ["https://example.test/translated.m3u8", "application/x-mpegurl", "audio"],
+    ]);
   });
 });
