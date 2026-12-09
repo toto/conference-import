@@ -38,6 +38,9 @@ export function normalizeMap(map: MapConfiguration, eventId: string): Conference
     throw new Error("Map id must contain only letters, digits, underscores or hyphens");
   }
   const prefix = `Map '${map.id}'`;
+  if (map.disabled !== undefined && typeof map.disabled !== "boolean") {
+    throw new Error(`${prefix}: disabled must be a boolean`);
+  }
   if (map.provider === undefined || map.provider === "static") {
     return { ...map, event: eventId };
   }

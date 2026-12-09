@@ -143,6 +143,17 @@ test("navigation is optional, encodes slugs and never duplicates existing links"
   expect(unmapped.links).toEqual([]);
 });
 
+test("disabled is an optional boolean on every provider and passes through unchanged", () => {
+  expect(normalizeMap({ ...staticMap, disabled: true }, "test")).toMatchObject({ disabled: true });
+  expect(normalizeMap({ ...descriptor, disabled: false }, "test")).toMatchObject({ disabled: false });
+  expect(normalizeMap(descriptor, "test")).not.toHaveProperty("disabled");
+  expect(() => normalizeMap({ ...descriptor, disabled: "yes" } as unknown as C3NavMapConfiguration, "test")).toThrow(/disabled must be a boolean/);
+  expect(() => normalizeMap({ ...staticMap, disabled: 1 } as unknown as StaticMap, "test")).toThrow(/disabled must be a boolean/);
+  const talk = session();
+  addMapNavigationLinks([talk], [normalizeMap({ ...descriptor, disabled: true }, "test")]);
+  expect(talk.links.map(link => link.url)).toEqual(["https://maps.example.test/congress/l/hall-1/"]);
+});
+
 async function dump(config: Configuration): Promise<ConferenceData> {
   const dir = mkdtempSync(join(tmpdir(), "ocdata-maps-"));
   try {
@@ -184,6 +195,17 @@ test("event mappings override legacy schedule mappings without removing other ro
   await dump(config);
   expect((spy.mock.calls[0][3][0] as ScheduleJSONDataSourceFormat).c3nav?.locationIdToNavSlug).toEqual({ other: "other-room" });
   expect(source.c3nav?.locationIdToNavSlug.hall).toBe("old-hall");
+});
+
+test("a disabled event map is published with its navigation links", async () => {
+  const config = configuration();
+  config.maps = [{ ...descriptor, disabled: true }];
+  jest.spyOn(frab, "sourceData").mockResolvedValue([{
+    event: config.event, days: [], subconferences: [], speakers: [], sessions: [session()], maps: [], pois: [],
+  }]);
+  const data = await dump(config);
+  expect(data.maps?.[0]).toMatchObject({ id: "venue", disabled: true });
+  expect(data.sessions[0].links[0].url).toBe("https://maps.example.test/congress/l/hall-1/");
 });
 
 test("39C3 exposes all verified main and intermediate levels alongside existing PDF maps", async () => {

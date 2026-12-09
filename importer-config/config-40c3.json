@@ -47,7 +47,96 @@
     }
   ],
   "subconferences": [],
-  "maps": [],
+  "maps": [
+    {
+      "id": "40c3-c3nav",
+      "type": "map",
+      "event": "40c3",
+      "provider": "c3nav",
+      "label_en": "Interactive venue map",
+      "label_de": "Interaktiver Geländeplan",
+      "is_indoor": true,
+      "is_outdoor": true,
+      "order_index": 0,
+      "pois": [],
+      "disabled": true,
+      "c3nav": {
+        "base_url": "https://40c3.c3nav.de/",
+        "default_level_id": 2,
+        "floors": [
+          {
+            "id": 217,
+            "slug": "l-u",
+            "level_index": "-1",
+            "label_en": "Level -1 (U)",
+            "label_de": "UG",
+            "order_index": 0,
+            "on_top_of": null
+          },
+          {
+            "id": 2,
+            "slug": "l-e",
+            "level_index": "0",
+            "label_en": "Level 0 (E)",
+            "label_de": "EG",
+            "order_index": 1,
+            "on_top_of": null
+          },
+          {
+            "id": 213,
+            "slug": "l-zs",
+            "level_index": "zs1",
+            "label_en": "Level ZS",
+            "label_de": "ZS",
+            "order_index": 2,
+            "on_top_of": null
+          },
+          {
+            "id": 419,
+            "slug": "level-0-1",
+            "level_index": "0-1",
+            "label_en": "Level 0 → 1",
+            "label_de": "EG → 1. OG",
+            "order_index": 3,
+            "on_top_of": 2
+          },
+          {
+            "id": 214,
+            "slug": "l-1",
+            "level_index": "1",
+            "label_en": "Level 1",
+            "label_de": "1. OG",
+            "order_index": 4,
+            "on_top_of": null
+          },
+          {
+            "id": 215,
+            "slug": "l-2",
+            "level_index": "2",
+            "label_en": "Level 2",
+            "label_de": "2. OG",
+            "order_index": 5,
+            "on_top_of": null
+          },
+          {
+            "id": 216,
+            "slug": "l-3",
+            "level_index": "3",
+            "label_en": "Level 3",
+            "label_de": "3. OG",
+            "order_index": 6,
+            "on_top_of": null
+          }
+        ],
+        "location_id_to_slug": {
+          "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2": "ha4",
+          "b36c394a-f75a-5c20-9f04-790d25d8144e": "hb7",
+          "fa2ed1b0-f982-59b5-88c5-34f18bfca97d": "hb7",
+          "ccbea4db-856e-5f8f-9b2a-3876a6614009": "hb4-0"
+        }
+      }
+    }
+  ],
   "sources": [
     {
       "format": "scheduleJSON",

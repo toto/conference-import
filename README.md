@@ -87,6 +87,10 @@ Floor IDs are c3nav IDs, not storey numbers, and intermediate levels carry an
 complete fields and client behavior, and [39C3's configuration](importer-config/config-39c3.json)
 for a verified multi-floor example with PDF fallbacks.
 
+Set `"disabled": true` on any map (c3nav or static) that is not ready yet. The
+importer publishes it unchanged, including its room navigation links; clients
+decide how to handle disabled maps.
+
 `location_id_to_slug` is exposed to apps and adds room navigation links to
 sessions from any schedule format. For scheduleJSON and scheduleV2 it takes precedence over
 legacy `sources[].c3nav` mappings for the same location; other legacy mappings
