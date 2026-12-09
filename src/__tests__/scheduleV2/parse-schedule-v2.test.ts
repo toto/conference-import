@@ -88,12 +88,12 @@ describe("schedule v2", () => {
   });
 
   it("marks canceled sessions and only adds feedback after the session", () => {
-    jest.useFakeTimers("modern"); jest.setSystemTime(new Date("2026-12-27T12:00:00+01:00"));
+    jest.useFakeTimers(); jest.setSystemTime(new Date("2026-12-27T12:00:00+01:00"));
     let session = parse().sessions.find(s => s.id === CANCELED)!;
     expect(session.cancelled).toBe(true);
     expect(session.links.find(l => l.type === "feedback-link")).toBeUndefined();
 
-    jest.useFakeTimers("modern"); jest.setSystemTime(new Date("2026-12-28T12:00:00+01:00"));
+    jest.useFakeTimers(); jest.setSystemTime(new Date("2026-12-28T12:00:00+01:00"));
     session = parse().sessions.find(s => s.id === CANCELED)!;
     expect(session.links.find(l => l.type === "feedback-link")?.url).toContain("/feedback/");
   });
