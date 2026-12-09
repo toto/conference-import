@@ -148,7 +148,7 @@ export function mergeMaps(maps: MapConfiguration[], eventId: string): Conference
 }
 
 export function addMapNavigationLinks(sessions: Session[], maps: ConferenceMap[]): void {
-  const c3navMaps = maps.filter((map): map is C3NavMap => map.provider === "c3nav" && map.disabled !== true);
+  const c3navMaps = maps.filter((map): map is C3NavMap => map.provider === "c3nav");
   for (const session of sessions) {
     if (!session.location) continue;
     for (const map of c3navMaps) {

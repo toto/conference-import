@@ -515,7 +515,7 @@ Maps represent maps of the conference venue and may reference points of interest
  	* `tile_file_extension`: (Required) File extension for the tile images to the URL can be constructed by a viewer. E.g. `png`
  	* `size`: (Required): A dictionary specifiying `width` and `height` of the original image (not to be confused with the large image) in pixels.
 * `pois`: (Required) List of the `id`s of all `pois` on this map. Can be empty. 
-* `disabled`: (Optional) Applies to every provider. `true` marks a map that is not ready yet (e.g. a venue map still being built); clients should ignore it and not offer it to users. Absent or `false` means the map is enabled. Room navigation links from a disabled c3nav map are not added to sessions.
+* `disabled`: (Optional) Applies to every provider. `true` marks a map that is not ready yet (e.g. a venue map still being built). Disabled maps are delivered like any other map; clients decide how to handle them (e.g. hide them and their room links). Absent or `false` means the map is enabled.
 Specifies the base URL for image tiles.
 
 ### GET `/events/<event-id>/maps/<map-id>`
