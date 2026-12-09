@@ -3,3 +3,4 @@ node_modules/
 lib/
 .env
 importer-config/*-local.json
+local-data/
