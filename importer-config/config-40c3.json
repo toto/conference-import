@@ -82,6 +82,38 @@
       "maps": []
     },
     {
+      "format": "scheduleV2",
+      "eventId": "40c3",
+      "disabled": true,
+      "timezone": "Europe/Berlin",
+      "scheduleURL": "https://fahrplan.events.ccc.de/congress/2026/schedules/schedule.v2.json",
+      "alternateSessionBase": "https://fahrplan.events.ccc.de/congress/2026/fahrplan/event/",
+      "mainConferenceAssemblySlug": "ccc",
+      "endTimestamp": "2026-12-30T18:00:00+01:00",
+      "defaultTrack": {
+        "id": "congress",
+        "label_en": "Congress",
+        "label_de": "Congress",
+        "color": [
+          117,
+          180,
+          75,
+          1
+        ],
+        "darkColor": [
+          117,
+          180,
+          75,
+          1
+        ]
+      },
+      "fakeVideos": {},
+      "voc": {
+        "slug": "40c3"
+      },
+      "maps": []
+    },
+    {
       "format": "halfnarp",
       "eventId": "40c3",
       "disabled": false,
