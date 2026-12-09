@@ -82,9 +82,41 @@
       "maps": []
     },
     {
-      "format": "halfnarp",
+      "format": "scheduleV2",
       "eventId": "40c3",
       "disabled": false,
+      "timezone": "Europe/Berlin",
+      "scheduleURL": "https://fahrplan.events.ccc.de/congress/2026/schedules/schedule.v2.json",
+      "alternateSessionBase": "https://fahrplan.events.ccc.de/congress/2026/fahrplan/event/",
+      "mainConferenceAssemblySlug": "ccc",
+      "endTimestamp": "2026-12-30T18:00:00+01:00",
+      "defaultTrack": {
+        "id": "congress",
+        "label_en": "Congress",
+        "label_de": "Congress",
+        "color": [
+          117,
+          180,
+          75,
+          1
+        ],
+        "darkColor": [
+          117,
+          180,
+          75,
+          1
+        ]
+      },
+      "fakeVideos": {},
+      "voc": {
+        "slug": "40c3"
+      },
+      "maps": []
+    },
+    {
+      "format": "halfnarp",
+      "eventId": "40c3",
+      "disabled": true,
       "timezone": "Europe/Berlin",
       "sourceUrl": "https://halfnarp.events.ccc.de/-/talkpreferences?format=json",
       "pretalxSiteUuid": "3713663d-bf07-4773-8ca1-dd52652a7507",
@@ -269,52 +301,52 @@
       1
     ],
     "colorForTrack": {
-      "40c3-ccc": [
+      "congress": [
         117,
         180,
         75,
         1
       ],
-      "40c3-entertainment": [
-        21,
-        173,
-        163,
-        1
-      ],
-      "40c3-ethics-society-politics": [
-        159,
-        164,
-        232,
-        1
-      ],
-      "40c3-security": [
+      "hardware": [
         200,
         146,
         214,
         1
       ],
-      "40c3-art-beauty": [
-        238,
-        93,
-        162,
+      "chaos-community-creations": [
+        126,
+        174,
+        131,
         1
       ],
-      "40c3-science": [
+      "art-culture-and-beauty": [
+        255,
+        188,
+        64,
+        1
+      ],
+      "ethics-society-and-politics": [
         234,
         111,
         130,
         1
       ],
-      "40c3-hardware": [
-        248,
-        138,
-        48,
+      "science": [
+        21,
+        173,
+        163,
         1
       ],
-      "40c3-chaos-community-creations": [
-        255,
-        188,
-        64,
+      "security-and-hacking": [
+        159,
+        164,
+        232,
+        1
+      ],
+      "entertainment": [
+        182,
+        157,
+        147,
         1
       ]
     },

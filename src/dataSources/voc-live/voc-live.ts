@@ -92,9 +92,21 @@ export async function loadVocLiveStreams(
   const conferences = await axios.default.get(streamApiUrl);
   const streams = parseVocStreams(conferences.data, slug, mediaType, streamType);
   if (audioStreamType && mediaType !== VocLiveMediaType.audio) {
-    return streams.concat(parseVocStreams(conferences.data, slug, VocLiveMediaType.audio, audioStreamType));
+    return streams.concat(audioStreamsWithFallback(conferences.data, slug, audioStreamType));
   }
   return streams;
+}
+
+/** Audio streams in the preferred type; rooms that don't offer it (current VOC setups only publish
+ *  audio as HLS) fall back to HLS audio. */
+export function audioStreamsWithFallback(json: any, slug: string, preferredType: VocLiveStreamType): VocStream[] {
+  const preferred = parseVocStreams(json, slug, VocLiveMediaType.audio, preferredType);
+  if (preferredType === VocLiveStreamType.hls) return preferred;
+  const key = (s: VocStream) => `${s.roomSlug}-${s.translated}`;
+  const covered = new Set(preferred.map(key));
+  const fallback = parseVocStreams(json, slug, VocLiveMediaType.audio, VocLiveStreamType.hls)
+    .filter(s => !covered.has(key(s)));
+  return preferred.concat(fallback);
 }
 
 /** VOC does not say which language a translated stream is in, use the CCC convention de <-> en. */
@@ -112,17 +124,25 @@ const streamVariants: { media: "audio" | "video", translated: boolean }[] = [
 
 const variantKey = (media: string, translated: boolean) => `${media}-${translated ? 'translated' : 'native'}`;
 
-export function addLiveStreamEnclosures(sessions: Session[], vocStreams: VocStream[]): Session[] {
-  // room name -> variant -> best stream (largest video)
+/**
+ * Adds VOC live stream enclosures to sessions, matching the VOC room's schedule name with the session's location label.
+ * @param locationIdToStreamId optional map of location ids to VOC stream ids (the VOC room slug), checked before the room name.
+ */
+export function addLiveStreamEnclosures(sessions: Session[], vocStreams: VocStream[], locationIdToStreamId: Record<string, string> = {}): Session[] {
+  // room name / room slug -> variant -> best stream (largest video)
   const streamsByRoomName: Record<string, Record<string, VocStream>> = {};
-  vocStreams.forEach(stream => {
-    const room = stream.name.toLowerCase();
-    const variants = streamsByRoomName[room] ?? (streamsByRoomName[room] = {});
+  const streamsByRoomSlug: Record<string, Record<string, VocStream>> = {};
+  const addBestStream = (index: Record<string, Record<string, VocStream>>, room: string, stream: VocStream) => {
+    const variants = index[room] ?? (index[room] = {});
     const key = variantKey(stream.media, stream.translated);
     const existing = variants[key];
     if (!existing || (stream.videoHeight ?? 0) > (existing.videoHeight ?? 0)) {
       variants[key] = stream;
     }
+  };
+  vocStreams.forEach(stream => {
+    if (stream.name) addBestStream(streamsByRoomName, stream.name.toLowerCase(), stream);
+    if (stream.roomSlug) addBestStream(streamsByRoomSlug, stream.roomSlug.toLowerCase(), stream);
   });
 
   return sessions.map(session => {
@@ -130,7 +150,10 @@ export function addLiveStreamEnclosures(sessions: Session[], vocStreams: VocStre
     if (updatedSession.location && updatedSession.location.label_en) {
       const roomNameEn = updatedSession.location.label_en.toLowerCase();
       const roomNameDe = updatedSession.location.label_de?.toLowerCase();
-      const variants = streamsByRoomName[roomNameEn] ?? streamsByRoomName[roomNameDe ?? ''];
+      const streamId = locationIdToStreamId[updatedSession.location.id]?.toLowerCase();
+      const variants = (streamId ? streamsByRoomSlug[streamId] : undefined)
+        ?? streamsByRoomName[roomNameEn]
+        ?? streamsByRoomName[roomNameDe ?? ''];
       if (variants) {
         streamVariants.forEach(({ media, translated }) => {
           const stream = variants[variantKey(media, translated)];

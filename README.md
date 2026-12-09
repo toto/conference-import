@@ -34,6 +34,22 @@ compatible server.
 
 - Make the webserver responde to a unix-signal to reload it's files (currently it's just killed and restarted)
 
+## Schedule v2 sources (`scheduleV2`)
+
+Imports the [C3VOC schedule v2 format](https://c3voc.de/schedule/schema2.json)
+(e.g. `https://fahrplan.events.ccc.de/congress/2026/schedules/schedule.v2.json`),
+including speakers from its `persons` list. Configuration matches `scheduleJSON`
+(`defaultTrack`, `alternateSessionBase`, `mainConferenceAssemblySlug`,
+`endTimestamp`, `c3nav`, `fakeVideos`, `maps`) plus an optional
+`preferredLanguage` (default `en`) for localized descriptions. With `voc.slug`
+set, VOC live streams (matched by the room's `stream.id`, then by room name) and
+media.ccc.de recordings (by GUID) are attached; `voc.useReliveRecordings`
+enables ReLive. Meta/break events and `REJECTED`/`WITHDRAWN`/`DELETED` events
+are skipped; `CANCELED` events are imported with `cancelled: true`. Free-text
+event places (events without a room) become non-stage locations. Missing VOC
+data (e.g. media.ccc.de answering 404 before the event) is logged and skipped
+instead of failing the import.
+
 ## c3nav indoor maps
 
 Add a top-level `maps` array to any event configuration, independently of its
@@ -72,7 +88,7 @@ complete fields and client behavior, and [39C3's configuration](importer-config/
 for a verified multi-floor example with PDF fallbacks.
 
 `location_id_to_slug` is exposed to apps and adds room navigation links to
-sessions from any schedule format. For scheduleJSON it takes precedence over
+sessions from any schedule format. For scheduleJSON and scheduleV2 it takes precedence over
 legacy `sources[].c3nav` mappings for the same location; other legacy mappings
 continue to work. Existing identical links are not duplicated. Existing
 source-level maps remain supported. Identical duplicate map IDs are coalesced;

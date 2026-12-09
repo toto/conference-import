@@ -9,11 +9,13 @@ import * as frab from "./../dataSources/frab";
 import * as halfnarp from "./../dataSources/halfnarp";
 import * as c3hub from "./../dataSources/c3hub";
 import * as scheduleJSON from "./../dataSources/scheduleJSON";
+import * as scheduleV2 from "./../dataSources/scheduleV2";
 import { processData, ConferenceData, Color } from './importer';
 import { linkFrom, LiveStream, enclosureFrom } from "../dataSources/stream";
 import { MapConfiguration } from "../models/map";
 import { addMapNavigationLinks, mergeMaps } from "./maps";
 import { isScheduleJSONDataSourceFormat } from "../dataSources/scheduleJSON/dataFormat";
+import { isScheduleV2DataSourceFormat } from "../dataSources/scheduleV2/dataFormat";
 
 interface ConfigurationOptions {
   locationIdOrder: string[]
@@ -158,13 +160,27 @@ export async function dumpNormalizedConference(configuration: Configuration, des
   const mappedLocations = new Set(eventMaps.flatMap(map => map.provider === "c3nav"
     ? Object.keys(map.c3nav.location_id_to_slug ?? {}) : []));
   const scheduleSources = sources.map(source => {
-    if (!isScheduleJSONDataSourceFormat(source) || !source.c3nav) return source;
+    if (!(isScheduleJSONDataSourceFormat(source) || isScheduleV2DataSourceFormat(source)) || !source.c3nav) return source;
     const locationIdToNavSlug = Object.fromEntries(Object.entries(source.c3nav.locationIdToNavSlug)
       .filter(([id]) => !mappedLocations.has(id)));
     return { ...source, c3nav: { ...source.c3nav, locationIdToNavSlug } };
   });
   const scheduleJSONData = await scheduleJSON.sourceData(event, days, subconferences, scheduleSources);
   await asyncForEach(scheduleJSONData, async data => {
+    if (data.sessions.length === 0) return;
+    const { sessions, speakers, maps, tracks, locations, pois, subconferences } = await processData(data, options);
+    result.sessions = result.sessions.concat(sessions);
+    result.speakers = result.speakers.concat(speakers);
+    result.tracks = result.tracks.concat(tracks);
+    result.locations = result.locations.concat(locations);
+    // result.days = data.days.filter(d => !days.map(day => day.id).includes(d.id));
+    result.subconferences = (result.subconferences ?? []).concat(subconferences ?? [])
+    if (maps) result.maps = (result.maps ?? []).concat(maps);
+    if (result.pois && pois) result.pois = result.pois.concat(pois);
+  });
+
+  const scheduleV2Data = await scheduleV2.sourceData(event, days, subconferences, scheduleSources);
+  await asyncForEach(scheduleV2Data, async data => {
     if (data.sessions.length === 0) return;
     const { sessions, speakers, maps, tracks, locations, pois, subconferences } = await processData(data, options);
     result.sessions = result.sessions.concat(sessions);

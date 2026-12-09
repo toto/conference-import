@@ -1,0 +1,569 @@
+{
+  "$schema": "https://c3voc.de/schedule/schema2.json#beta-1",
+  "schedule": {
+    "version": "40c3; hackertours: 6e49cd031aa1; sendezentrum: 0.1; wikipaka: 0.0; ccc: eMudhra; spaetverkauf: 1.4; 2026-12-09 01:16:44.416192+00:00",
+    "baseUrl": "https://events.ccc.de/congress/2026/hub/",
+    "conference": {
+      "acronym": "40c3",
+      "title": "40th Chaos Communication Congress",
+      "start": "2026-12-27T09:00:00+00:00",
+      "end": "2026-12-30T17:00:00+00:00",
+      "url": "https://events.ccc.de/congress/2026/hub/",
+      "tracks": [
+        {
+          "name": "Hardware",
+          "slug": "hardware",
+          "colors": {
+            "light": "#c892d6",
+            "dark": "#c892d6"
+          }
+        },
+        {
+          "name": "Chaos Community Creations",
+          "slug": "chaos-community-creations",
+          "colors": {
+            "light": "#7eae83",
+            "dark": "#7eae83"
+          }
+        },
+        {
+          "name": "Art, Culture and Beauty",
+          "slug": "art-culture-beauty",
+          "colors": {
+            "light": "#ffbc40",
+            "dark": "#ffbc40"
+          }
+        },
+        {
+          "name": "Ethics, Society and Politics",
+          "slug": "ethics-society-politics",
+          "colors": {
+            "light": "#ea6f82",
+            "dark": "#ea6f82"
+          }
+        },
+        {
+          "name": "Science",
+          "slug": "science",
+          "colors": {
+            "light": "#15ada3",
+            "dark": "#15ada3"
+          }
+        },
+        {
+          "name": "Security and Hacking",
+          "slug": "security-hacking",
+          "colors": {
+            "light": "#9fa4e8",
+            "dark": "#9fa4e8"
+          }
+        },
+        {
+          "name": "Entertainment",
+          "slug": "entertainment",
+          "colors": {
+            "light": "#b69d93",
+            "dark": "#b69d93"
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "type": "STAGE",
+          "name": "access",
+          "slug": "access",
+          "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2",
+          "stream": {
+            "id": "access"
+          },
+          "capacity": 2992,
+          "description": {
+            "en": "Hall A4\n"
+          },
+          "features": {
+            "recording": "RECORD_BY_DEFAULT"
+          },
+          "parent": {
+            "type": "Assembly",
+            "name": "CCC",
+            "slug": "ccc",
+            "guid": "0b7ab120-e62b-4315-a23c-90b70fd93696"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "distribute",
+          "slug": "distribute",
+          "guid": "b36c394a-f75a-5c20-9f04-790d25d8144e",
+          "stream": {
+            "id": "distribute"
+          },
+          "capacity": 2000,
+          "description": {
+            "en": "Hall B7\n"
+          },
+          "features": {
+            "recording": "RECORD_BY_DEFAULT"
+          },
+          "parent": {
+            "type": "Assembly",
+            "name": "CCC",
+            "slug": "ccc",
+            "guid": "0b7ab120-e62b-4315-a23c-90b70fd93696"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "fork",
+          "slug": "fork",
+          "guid": "fa2ed1b0-f982-59b5-88c5-34f18bfca97d",
+          "stream": {
+            "id": "fork"
+          },
+          "capacity": 1500,
+          "description": {
+            "en": "Hall B7\n"
+          },
+          "features": {
+            "recording": "RECORD_BY_DEFAULT"
+          },
+          "parent": {
+            "type": "Assembly",
+            "name": "CCC",
+            "slug": "ccc",
+            "guid": "0b7ab120-e62b-4315-a23c-90b70fd93696"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "inspect",
+          "slug": "inspect",
+          "guid": "ccbea4db-856e-5f8f-9b2a-3876a6614009",
+          "stream": {
+            "id": "inspect"
+          },
+          "capacity": 745,
+          "description": {
+            "en": "Hall B4\n"
+          },
+          "features": {
+            "recording": "RECORD_BY_DEFAULT"
+          },
+          "parent": {
+            "type": "Assembly",
+            "name": "CCC",
+            "slug": "ccc",
+            "guid": "0b7ab120-e62b-4315-a23c-90b70fd93696"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "modify",
+          "slug": "modify",
+          "guid": "ce637ba3-bf74-5fab-b95f-b92a8b0c4903",
+          "stream": {
+            "id": "modify"
+          },
+          "capacity": 780,
+          "description": {
+            "en": "Conference A, 3rd floor\n"
+          },
+          "features": {
+            "recording": "RECORD_BY_DEFAULT"
+          },
+          "parent": {
+            "type": "Assembly",
+            "name": "CCC",
+            "slug": "ccc",
+            "guid": "0b7ab120-e62b-4315-a23c-90b70fd93696"
+          }
+        },
+        {
+          "type": "STAGE",
+          "name": "Späti x Komona",
+          "slug": "spati-x-komona",
+          "guid": "82590838-31c9-4dd4-bf3b-35a01aea09a9",
+          "capacity": null,
+          "description": null,
+          "features": {
+            "recording": "RECORDING_FORBIDDEN"
+          },
+          "parent": {
+            "type": "Assembly",
+            "name": "Spätverkauf",
+            "slug": "spaetverkauf",
+            "guid": "0ebfa75d-76bb-4ffd-bc83-aeeee01a2976"
+          }
+        }
+      ],
+      "days": [
+        {
+          "index": 1,
+          "date": "2026-12-27",
+          "start": "2026-12-27T09:00:00+00:00",
+          "end": "2026-12-28T06:00:00+01:00"
+        },
+        {
+          "index": 2,
+          "date": "2026-12-28",
+          "start": "2026-12-28T06:00:00+01:00",
+          "end": "2026-12-29T06:00:00+01:00"
+        },
+        {
+          "index": 3,
+          "date": "2026-12-29",
+          "start": "2026-12-29T06:00:00+01:00",
+          "end": "2026-12-30T06:00:00+01:00"
+        },
+        {
+          "index": 4,
+          "date": "2026-12-30",
+          "start": "2026-12-30T06:00:00+01:00",
+          "end": "2026-12-30T17:00:00+00:00"
+        }
+      ],
+      "timeZone": {
+        "name": "Europe/Berlin"
+      }
+    },
+    "events": [
+      {
+        "type": "CEREMONY",
+        "guid": "67fc59ed-a487-5e7c-97bf-1a508a460e10",
+        "start": "2026-12-27T11:00:00+01:00",
+        "end": "2026-12-27T11:30:00+01:00",
+        "title": "40C3: Opening Ceremony",
+        "subtitle": null,
+        "languages": [
+          "de"
+        ],
+        "abstract": "Model Citizens, Platz nehmen!",
+        "description": {
+          "en": "Hier gibt’s die wichtigsten Infos für den Congress und den Einstieg in vier Tage voller Ideen, Hacks, Party und Community. Bitte vorbildlich verhalten, zumindest bis zum Ende des Openings.\n",
+          "de": "Hier gibt’s die wichtigsten Infos für den Congress und den Einstieg in vier Tage voller Ideen, Hacks, Party und Community. Bitte vorbildlich verhalten, zumindest bis zum Ende des Openings.\n"
+        },
+        "image": null,
+        "participants": [
+          {
+            "role": "SPEAKER",
+            "guid": "79c9a1f8-a33a-5629-8635-d85f5d7102ae",
+            "name": "tomate"
+          },
+          {
+            "role": "SPEAKER",
+            "guid": "c2275da6-c970-5985-bdee-45e700793863",
+            "name": "LJ"
+          }
+        ],
+        "url": "https://events.ccc.de/congress/2026/hub/event/40c3-opening-ceremony/",
+        "slug": "40c3-opening-ceremony",
+        "room": {
+          "name": "access",
+          "slug": "access",
+          "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2"
+        },
+        "track": {
+          "slug": "chaos-community-creations"
+        },
+        "links": [],
+        "attachments": []
+      },
+      {
+        "type": "TALK",
+        "guid": "9aa88220-831d-57ed-bac7-7e186adae291",
+        "start": "2026-12-27T11:40:00+01:00",
+        "end": "2026-12-27T12:20:00+01:00",
+        "title": "They Can't Stop the Signal",
+        "subtitle": null,
+        "languages": [
+          "en"
+        ],
+        "abstract": "8 years, 100 countries, 500 releases: Distributed Denial of Secrets (DDoSecrets) has worked to continue the legacy of leaks, revealing and preserving information that would otherwise be secret or censored. Despite accusations, threats, government investigations, illegal raids and entrapment attempts, DDoSecrets continues to publish emails from law enforcement and other government agencies, extremist groups, and Epstein, in addition to the identities of intelligence officers and files exposing money laundering by corporations and oligarchs. DDoSecrets founder Emma Best discusses how the organization has survived in an adversarial environment, how leaking has survived after WikiLeaks and how we can ensure it will survive after DDoSecrets.",
+        "description": {
+          "en": ". \n",
+          "de": ". \n"
+        },
+        "image": null,
+        "participants": [
+          {
+            "role": "SPEAKER",
+            "guid": "ff004aaa-f623-5d2d-a52e-76f3b1013a08",
+            "name": "Emma Best"
+          }
+        ],
+        "url": "https://events.ccc.de/congress/2026/hub/event/they-cant-stop-the-signal/",
+        "slug": "they-cant-stop-the-signal",
+        "room": {
+          "name": "access",
+          "slug": "access",
+          "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2"
+        },
+        "track": {
+          "slug": "ethics-society-politics"
+        },
+        "links": [
+          {
+            "type": "RELATED",
+            "url": "https://ddosecrets.org/",
+            "title": "Distributed Denial of Secrets"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "type": "OTHER",
+        "guid": "ea313428-ca13-434e-b436-b6d7fb4e96c2",
+        "start": "2026-12-27T13:00:00+01:00",
+        "end": "2026-12-27T13:50:00+01:00",
+        "title": "Vegan Chaos: Welcome Meet & Greet",
+        "subtitle": null,
+        "languages": [
+          "de",
+          "en"
+        ],
+        "abstract": "",
+        "description": {
+          "en": "**Finally Congress again!** The Vegan Chaos Community is a network of vegan hacktivists & other beings interested in animal rights and sustainable development. We stand against a system of exploitation and violence, hack the food system and advocate for the conservation of resources. We discuss how creative use of technology can help to achieve these goals. We contribute to a better networking of activist scenes and organise solidarity with all those campaigning for non-violent living, production & consumption.\n\nAre you interested in these topics? Do you have an idea that you would like to realise, or are you already active somewhere in the field of veganism or animal rights? Or do you just want to network with like-minded people? Either way, come to our open Meet & Greet on Day 1!\n\nWe will get to know each other, present what has happened so far and make valuable connections - for the upcoming days here in Hamburg and beyond! **All creatures are welcome!**\n",
+          "de": "**Endlich wieder Congress!** Die Vegan Chaos Community ist ein Netzwerk aus veganen Hacktivist:innen und anderen Wesen, die sich für Tierrechte und nachhaltige Entwicklung einsetzen. Wir stellen uns gegen ein System von Ausbeutung und Gewalt, hacken das Ernährungssystem und setzen uns für die Schonung von Ressourcen ein. Wir diskutieren, wie die kreative Nutzung von Technik dazu beitragen kann, diese Ziele zu erreichen. Wir wollen zur besseren Vernetzung von aktivistischen Szenen beitragen und Solidarität mit all jenen organisieren, die sich dafür einsetzen gewaltfrei zu leben, zu produzieren und zu konsumieren.\n\nDu interessierst dich für diese Themen? Du hast eine konkrete Idee, die du umsetzen möchtest oder bist bereits irgendwo im Bereich Veganismus oder Tierrechte aktiv? Oder willst du dich einfach so mit Gleichgesinnten vernetzen? Egal, komm zum offenen Meet & Greet an Tag 1!\n\nWir lernen uns kennen, stellen vor was bisher geschah, und knüpfen wertvolle Verbindungen – für die bevorstehenden Tage hier in Hamburg und darüber hinaus! **All Creatures are Welcome!**\n"
+        },
+        "image": null,
+        "participants": [
+          {
+            "role": "CONTRIBUTOR",
+            "guid": "c4de7ec2-b1e5-47df-942f-6833c5a552e9",
+            "name": "ade-42"
+          },
+          {
+            "role": "CONTRIBUTOR",
+            "guid": "b9fac7e5-aea4-5f91-923d-39f61ff0fa11",
+            "name": "ganzesaetze (he/him)"
+          }
+        ],
+        "url": "https://events.ccc.de/congress/2026/hub/event/vegan-chaos-welcome-meet-greet-87/",
+        "slug": "vegan-chaos-welcome-meet-greet-87",
+        "location": {
+          "@type": "Place",
+          "name": "t.b.d."
+        },
+        "links": [
+          {
+            "type": "WEB",
+            "url": "/congress/2026/hub/de/assembly/vegan_chaos/",
+            "title": "Vegan Chaos Community Assembly"
+          },
+          {
+            "type": "WEB",
+            "url": "https://chaos.social/@vegan",
+            "title": "@vegan@chaos.social"
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "type": "OTHER",
+        "guid": "51d11856-257d-53e3-8e52-da6a6b1d9b7e",
+        "start": "2026-12-27T17:00:00+01:00",
+        "end": "2026-12-27T18:00:00+01:00",
+        "title": "Punk",
+        "subtitle": null,
+        "languages": [
+          "en"
+        ],
+        "abstract": "Franny Fränzen, auch bekannt unter ihrem DJ-Namen Maracuja Zitroune, ist leidenschaftliche Plattensammlerin und lebt in Leipzig. Ihre Sammlung ist so vielfältig. Sounds aus aller Welt, von Cumbia bis Punk. Am liebsten kauft sie ihre Vinyls direkt bei den Artists oder in lokalen Plattenläden. Neben ihrer Leidenschaft fürs Auflegen spielt sie in den Punkbands Telesatan, Hot Chicks und Sharizza.",
+        "description": null,
+        "image": {
+          "url": "https://events.ccc.de/congress/2026/hub/https://usercontent.events.ccc.de/congress/2026/hub/usercontent/e/42a48960905e/e/42a48960905e/37d0af71cd2e4e0c.webp"
+        },
+        "participants": [
+          {
+            "role": "SPEAKER",
+            "guid": "64d4cc53-4e39-5da0-8450-777e61ecd174",
+            "name": "Franny Fränzen"
+          }
+        ],
+        "url": "https://events.ccc.de/congress/2026/hub/event/punk/",
+        "slug": "punk",
+        "room": {
+          "name": "Späti x Komona",
+          "slug": "spati-x-komona",
+          "guid": "82590838-31c9-4dd4-bf3b-35a01aea09a9"
+        },
+        "links": [],
+        "attachments": []
+      },
+      {
+        "type": "TALK",
+        "guid": "7b727f8c-4afc-565b-98de-b28418b3763e",
+        "start": "2026-12-27T12:35:00+01:00",
+        "end": "2026-12-27T13:15:00+01:00",
+        "title": "Bikesharing selber hacken: Der Esel läuft",
+        "subtitle": null,
+        "languages": [
+          "de"
+        ],
+        "abstract": "2019 wurde auf dem 36c3 im Talk „Verkehrswende selber hacken“ gezeigt, wie man ein Bikesharing selbst baut. In Aachen haben wir das wörtlich genommen: Seit 2022 betreibt esel.ac als Verein ein ehrenamtliches Bikesharing mit rund 25 Rädern aus Spenden und Fundrad-Auktionen der Polizei. Wir erzählen, wie man so etwas aufbaut, was im Alltag alles schiefgeht und warum der Esel trotzdem läuft. Meistens.",
+        "description": {
+          "en": "Der Talk „Verkehrswende selber hacken“ hat 2019 gefragt, warum wir Mobilität risikokapitalgetriebenen Unternehmen überlassen sollten. esel.ac ist eine mögliche Antwort darauf: ein Bikesharing, das von einem Verein getragen und komplett ehrenamtlich betrieben wird. Seit Juli 2022 sind die Esel in Aachen unterwegs.\n\nIm ersten Teil geht es um den Aufbau. Unsere Flotte besteht nicht aus Neurädern, sondern aus Spenden und ersteigerten Fundrädern. Wir zeigen, wie aus einem Rad, das jahrelang im Keller stand, ein zuverlässiges Sharing-Rad wird, was unsere wöchentliche Werkstatt leistet, warum historische Räder eigenes Werkzeug brauchen und welche Schlösser sich im Alltag bewährt haben und welche nicht.\n\nIm zweiten Teil geht es um Software. Gestartet sind wir mit dem Open-Source-System aus Ulm. Inzwischen haben wir ein eigenes Backend geschrieben. Wir zeigen, was wir dabei gelernt haben und was ein Bikesharing-Backend wirklich können muss.\n\nIm dritten Teil wird es wild: Diebstähle, Tracker, die Suche nach verschwundenen Rädern in Aachen und wie oft wir sie tatsächlich wiederfinden. Dazu Begegnungen mit der Polizei, Vandalismus, Gespräche mit der Stadt und ein Esel, der es unfreiwillig bis nach Köln geschafft hat.\n\nZum Schluss werfen wir einen Blick nach vorn: Was als Nächstes für die Esel ansteht und warum wir glauben, dass gemeinschaftlich betriebene Mobilität auch in anderen Städten funktionieren kann. Am Ende wissen alle im Saal mehr über Fundrad-Auktionen, Fahrradschlösser und Kölner Hinterhöfe, als sie je wissen wollten. Und vielleicht hat jemand Lust, in der eigenen Stadt selbst einen Esel loszuschicken.\n",
+          "de": "Der Talk „Verkehrswende selber hacken“ hat 2019 gefragt, warum wir Mobilität risikokapitalgetriebenen Unternehmen überlassen sollten. esel.ac ist eine mögliche Antwort darauf: ein Bikesharing, das von einem Verein getragen und komplett ehrenamtlich betrieben wird. Seit Juli 2022 sind die Esel in Aachen unterwegs.\n\nIm ersten Teil geht es um den Aufbau. Unsere Flotte besteht nicht aus Neurädern, sondern aus Spenden und ersteigerten Fundrädern. Wir zeigen, wie aus einem Rad, das jahrelang im Keller stand, ein zuverlässiges Sharing-Rad wird, was unsere wöchentliche Werkstatt leistet, warum historische Räder eigenes Werkzeug brauchen und welche Schlösser sich im Alltag bewährt haben und welche nicht.\n\nIm zweiten Teil geht es um Software. Gestartet sind wir mit dem Open-Source-System aus Ulm. Inzwischen haben wir ein eigenes Backend geschrieben. Wir zeigen, was wir dabei gelernt haben und was ein Bikesharing-Backend wirklich können muss.\n\nIm dritten Teil wird es wild: Diebstähle, Tracker, die Suche nach verschwundenen Rädern in Aachen und wie oft wir sie tatsächlich wiederfinden. Dazu Begegnungen mit der Polizei, Vandalismus, Gespräche mit der Stadt und ein Esel, der es unfreiwillig bis nach Köln geschafft hat.\n\nZum Schluss werfen wir einen Blick nach vorn: Was als Nächstes für die Esel ansteht und warum wir glauben, dass gemeinschaftlich betriebene Mobilität auch in anderen Städten funktionieren kann. Am Ende wissen alle im Saal mehr über Fundrad-Auktionen, Fahrradschlösser und Kölner Hinterhöfe, als sie je wissen wollten. Und vielleicht hat jemand Lust, in der eigenen Stadt selbst einen Esel loszuschicken.\n"
+        },
+        "image": null,
+        "participants": [
+          {
+            "role": "SPEAKER",
+            "guid": "25ee0027-b96d-568e-a523-bec4349f815f",
+            "name": "Gero Gerke"
+          },
+          {
+            "role": "SPEAKER",
+            "guid": "6aff3583-1dd3-5536-81f4-858fa7a93f7d",
+            "name": "lukers"
+          }
+        ],
+        "url": "https://events.ccc.de/congress/2026/hub/event/bikesharing-selber-hacken-der-esel-lauft/",
+        "slug": "bikesharing-selber-hacken-der-esel-lauft",
+        "room": {
+          "name": "access",
+          "slug": "access",
+          "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2"
+        },
+        "track": {
+          "slug": "hardware"
+        },
+        "links": [
+          {
+            "type": "FEEDBACK",
+            "url": "https://events.ccc.de/congress/2026/hub/event/bikesharing-selber-hacken-der-esel-lauft/feedback/",
+            "title": "Feedback"
+          }
+        ],
+        "attachments": [],
+        "state": "CANCELED"
+      },
+      {
+        "type": "TALK",
+        "guid": "b86d2c37-d623-5c84-965c-2ee97e790fed",
+        "start": "2026-12-27T13:30:00+01:00",
+        "end": "2026-12-27T14:30:00+01:00",
+        "title": "Digitale Brieftaschen für alle? Wohin führt die EUDI-Wallet?",
+        "subtitle": null,
+        "languages": [
+          "de"
+        ],
+        "abstract": "Eine Bestandsaufnahme kurz vor dem Start des deutschen Ablegers einer EUDI‑Wallet. Wo stehen wir rechtlich, technisch und funktional? Wie haben sich die politischen Rahmenbedingungen in Deutschland und der EU für digitale Identitäten entwickelt? Wie viel Kontrolle und Selbstbestimmung haben Bürger*innen wirklich? Ist das wirklich der Personalausweis auf dem Handy? Ist das sicher? Ist das schon fertig? Wer bekommt überhaupt eine Brieftasche? Wer konnte in der Genese mitwirken? Ist es überhaupt sinnvoll, alles mit einer Wallet machen zu wollen? Viele Fragen und Antworten zur digitalen Brieftasche, der EUDI-Wallet, die in Deutschland auf den Markennamen d-you hört, kurz vor dem Start am 2. Januar 2027.",
+        "description": {
+          "en": "Anfang Januar 2027 startet der deutsche Ableger einer EUDI-Wallet: d-you. \nNeben der Möglichkeit des Personalausweises auf dem Handy soll die Wallet ein ganzes Bündel an Funktionen liefern: Nachweise, digitale Signaturen, den Führerschein und ganz viel Selbstbestimmung.\n\nDahinter steckt ein umfangreiches rechtliches und technisches Rahmenwerk auf europäischer Ebene, das unter eIDAS 2.0 und diversen Durchführungsverordnungen und technischen Spezifikationen und Referenzimplementierungen.\n\nWelche dieser Funktionen sind schon einsatzbereit? Welche kommen noch? Was ist wirklich dran an Designprinzipien wie Datensparsamkeit und Sicherheit? Wer kann überhaupt an der Wallet partizipieren? Wie können die Wirtschaft und Behörden mit Personenidentifizierungsdaten und Nachweisen umgehen? Welche weiteren EU-Initiativen werden damit vielleicht bald Realität?\n\nEin Talk, der zuerst einmal erklärt, wie speziell die deutsche Wallet und ihr umfangreiches Ökosystem funktionieren, welche Versprechen sie macht und ob diese aktuell eingehalten werden – oder eben nicht.\n",
+          "de": "Anfang Januar 2027 startet der deutsche Ableger einer EUDI-Wallet: d-you. \nNeben der Möglichkeit des Personalausweises auf dem Handy soll die Wallet ein ganzes Bündel an Funktionen liefern: Nachweise, digitale Signaturen, den Führerschein und ganz viel Selbstbestimmung.\n\nDahinter steckt ein umfangreiches rechtliches und technisches Rahmenwerk auf europäischer Ebene, das unter eIDAS 2.0 und diversen Durchführungsverordnungen und technischen Spezifikationen und Referenzimplementierungen.\n\nWelche dieser Funktionen sind schon einsatzbereit? Welche kommen noch? Was ist wirklich dran an Designprinzipien wie Datensparsamkeit und Sicherheit? Wer kann überhaupt an der Wallet partizipieren? Wie können die Wirtschaft und Behörden mit Personenidentifizierungsdaten und Nachweisen umgehen? Welche weiteren EU-Initiativen werden damit vielleicht bald Realität?\n\nEin Talk, der zuerst einmal erklärt, wie speziell die deutsche Wallet und ihr umfangreiches Ökosystem funktionieren, welche Versprechen sie macht und ob diese aktuell eingehalten werden – oder eben nicht.\n"
+        },
+        "image": null,
+        "participants": [
+          {
+            "role": "SPEAKER",
+            "guid": "860e9a4d-bdb2-5a78-adb7-95a580dee39c",
+            "name": "Bianca Kastl"
+          }
+        ],
+        "url": "https://events.ccc.de/congress/2026/hub/event/digitale-brieftaschen-fur-alle-wohin-fuhrt-die-eud/",
+        "slug": "digitale-brieftaschen-fur-alle-wohin-fuhrt-die-eud",
+        "room": {
+          "name": "access",
+          "slug": "access",
+          "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2"
+        },
+        "track": {
+          "slug": "ethics-society-politics"
+        },
+        "links": [],
+        "attachments": [],
+        "state": "DELETED"
+      },
+      {
+        "type": "BREAK",
+        "title": "Lunch",
+        "start": "2026-12-27T13:00:00+01:00",
+        "end": "2026-12-27T14:00:00+01:00",
+        "room": {
+          "name": "access",
+          "slug": "access",
+          "guid": "1f2ddfbc-7e8c-5af7-b018-ccdac5b7f5c2"
+        }
+      }
+    ],
+    "persons": [
+      {
+        "guid": "79c9a1f8-a33a-5629-8635-d85f5d7102ae",
+        "name": "tomate",
+        "avatar": {
+          "url": "https://cfp.cccv.de/media/avatars/7f41e8f13ec3bf64a9429081f0a45b26_74hE5Mq.jpg"
+        },
+        "biography": "Ich bin unbeaufsichtigt. Ex-Hacker, aktiver Nerd, gelegentlich Autor und ehrlich gesagt nie wirklich Punk gewesen, habe einfach nur nie zugegeben, dass die schwarze Kutte damals eigentlich Grufti-Uniform war. Die Goldenen Zitronen haben schon in den Achtzigern gefragt, ob aus den Punk-Kindern am Ende doch alle Gruftis werden. Ich kann bestätigen: Eventuell.\n\nBeim Hacking und beim Schreiben ist das Grundprinzip das gleiche: nicht die Fragen sind Zeitverschwendung, die einfachen Antworten sind es. Ich bin seit 2011 beim Congress, weil dort die Leute sind, die das auch so sehen, die mir zeigen, dasst Punk nicht tot ist. Nur älter, müder, mit besserer Krankenversicherung.\n\nFrüher war Hacking eine Subkultur, jetzt ist es eine Skill-Anforderung auf LinkedIn. Irgendwie auch ein Statement. macht damit, was ihr wollt.\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/79c9a1f8-a33a-5629-8635-d85f5d7102ae/"
+      },
+      {
+        "guid": "c2275da6-c970-5985-bdee-45e700793863",
+        "name": "LJ",
+        "avatar": {
+          "url": "https://cfp.cccv.de/media/avatars/CC9XSS_HuB6xQ2.webp"
+        },
+        "biography": "Mag keine Computer aber das beruht auf Gegenseitigkeit. Mit dem Ergebnis, dass sie Computer kaputt macht... und die Computer sie (privat aber). Im Prinzip in einer toxischen Beziehung in der sie sich quasi gegenseitig hacken. Hin und wieder beschwert sie sich dann on- und offline lautstark darüber.\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/c2275da6-c970-5985-bdee-45e700793863/"
+      },
+      {
+        "guid": "ff004aaa-f623-5d2d-a52e-76f3b1013a08",
+        "name": "Emma Best",
+        "biography": "[Emma Best](https://emma.best) (she/they) is a journalist, historian, and transparency advocate. In 2018, she co-founded Distributed Denial of Secrets (DDoSecrets), an award-winning 501(c)(3) journalist non-profit dedicated to publishing and archiving leaked data.\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/ff004aaa-f623-5d2d-a52e-76f3b1013a08/"
+      },
+      {
+        "guid": "25ee0027-b96d-568e-a523-bec4349f815f",
+        "name": "Gero Gerke",
+        "biography": "Gero ist Gründungsmitglied von esel.ac und hat sich schon in seiner Bachelorarbeit an der FH Aachen mit Datenanalyse für Bikesharing-Systeme beschäftigt. Er studiert heute Geoinformatics and Spatial Data Science an der Universität Münster.\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/25ee0027-b96d-568e-a523-bec4349f815f/"
+      },
+      {
+        "guid": "6aff3583-1dd3-5536-81f4-858fa7a93f7d",
+        "name": "lukers",
+        "biography": "Lukers ist Softwareentwickler und Informatikstudent aus Aachen. Er ist Mitgründer und Vorstand im esel.ac Bikesharing e. V. und kümmert sich dort um die Fahrräder und den Software Stack.\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/6aff3583-1dd3-5536-81f4-858fa7a93f7d/"
+      },
+      {
+        "guid": "860e9a4d-bdb2-5a78-adb7-95a580dee39c",
+        "name": "Bianca Kastl",
+        "avatar": {
+          "url": "https://cfp.cccv.de/media/avatars/MHLNJ7_njA787L.jpg"
+        },
+        "biography": "Bianca Kastl, Entwicklerin und digitale Erklärbärin, beschäftigt sich längerem beruflich und zivilgesellschaftlich mit digitalen Infrastrukturen und ihren Technikfolgen im Bereich öffentlicher Verwaltung und Gesundheitswesen. Nach diversen Erfahrungen mit digitalen Pandemieanwendungen ist ihr aktueller Fokus die Beschäftigung mit großen Digitalisierungsvorhaben im Kontext der öffentlichen Verwaltung wie dem Onlinezugangsgesetz, Registermodernisierung, Digitale Identitäten sowie dem digitalen Gesundheitswesen wie der elektronischen Patientenakte, um dann eben wieder an der Quelle aller digitalen Herausforderungen anzukommen: Digitalen Identitäten.\n\nSie ist Vorsitzende des Innovationsverbunds Öffentliche Gesundheit (InÖG) und setzt sich dort für bessere Digitalisierung von Verwaltung und Gesundheitswesen ein. Ab und zu erklärt sie auch was bei Cyberangriffen auf Verwaltungen schief gelaufen ist für den CCC.\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/860e9a4d-bdb2-5a78-adb7-95a580dee39c/"
+      },
+      {
+        "guid": "64d4cc53-4e39-5da0-8450-777e61ecd174",
+        "name": "Franny Fränzen",
+        "avatar": {
+          "url": "https://cfp.cccv.de/media/avatars/QBNB3J_gF2AJU0.webp"
+        },
+        "biography": "Bekannt aus Bands wie B´schißn, Telesatan, Hot Chicks und SHARIZZA \nist Franny Fränzen außerdem eine leidenschaftliche Plattensammlerin mit einer Vorliebe für Punk, Rock, Cumbia und alles andere, was sich jenseits des Mainstreams bewegt.\n\nHauptsache frisch von der Merchthecke oder direkt aus dem lokalen Plattenladen des Vertrauens!\n\n100 %ige Ablieferung – garantiert!\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/64d4cc53-4e39-5da0-8450-777e61ecd174/"
+      },
+      {
+        "guid": "c4de7ec2-b1e5-47df-942f-6833c5a552e9",
+        "name": "ade-42",
+        "biography": "",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/c4de7ec2-b1e5-47df-942f-6833c5a552e9/"
+      },
+      {
+        "guid": "b9fac7e5-aea4-5f91-923d-39f61ff0fa11",
+        "name": "ganzesaetze (he/him)",
+        "biography": "Thinks of the better state as one in which everyone can be different without fear. Find me somewhere – for example, at the **[Vegan Chaos Assembly](/congress/2026/hub/en/assembly/vegan_chaos/).**\n",
+        "links": [],
+        "url": "https://events.ccc.de/congress/2026/hub/profile/b9fac7e5-aea4-5f91-923d-39f61ff0fa11/"
+      }
+    ]
+  }
+}
