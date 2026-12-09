@@ -3,7 +3,7 @@
   "scripts": {
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "build": "tsc && npm run copy",
-    "copy": "rsync -a --delete ./data ./lib && rsync -a --delete ./src/__tests__/fixtures ./lib/__tests__",
+    "copy": "if [ -d ./data ]; then rsync -a --delete ./data ./lib; fi && rsync -a --delete ./src/__tests__/fixtures ./lib/__tests__",
     "test": "jest --coverage",
     "test-watch": "jest --watch"
   },
