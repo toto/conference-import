@@ -38,6 +38,9 @@ export function normalizeMap(map: MapConfiguration, eventId: string): Conference
     throw new Error("Map id must contain only letters, digits, underscores or hyphens");
   }
   const prefix = `Map '${map.id}'`;
+  if (map.disabled !== undefined && typeof map.disabled !== "boolean") {
+    throw new Error(`${prefix}: disabled must be a boolean`);
+  }
   if (map.provider === undefined || map.provider === "static") {
     return { ...map, event: eventId };
   }
@@ -145,7 +148,7 @@ export function mergeMaps(maps: MapConfiguration[], eventId: string): Conference
 }
 
 export function addMapNavigationLinks(sessions: Session[], maps: ConferenceMap[]): void {
-  const c3navMaps = maps.filter((map): map is C3NavMap => map.provider === "c3nav");
+  const c3navMaps = maps.filter((map): map is C3NavMap => map.provider === "c3nav" && map.disabled !== true);
   for (const session of sessions) {
     if (!session.location) continue;
     for (const map of c3navMaps) {

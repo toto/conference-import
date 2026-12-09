@@ -21,6 +21,8 @@ interface MapBase {
   is_indoor: boolean
   order_index: number
   pois: string[]
+  /** When true, clients should ignore the map (e.g. while it is not ready yet). Absent means enabled. */
+  disabled?: boolean
 }
 
 /** An omitted provider identifies a legacy static map. */

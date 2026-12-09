@@ -59,6 +59,7 @@
       "is_outdoor": true,
       "order_index": 0,
       "pois": [],
+      "disabled": true,
       "c3nav": {
         "base_url": "https://40c3.c3nav.de/",
         "default_level_id": 2,

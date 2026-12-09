@@ -143,6 +143,17 @@ test("navigation is optional, encodes slugs and never duplicates existing links"
   expect(unmapped.links).toEqual([]);
 });
 
+test("disabled is an optional boolean on every provider and suppresses c3nav navigation links", () => {
+  expect(normalizeMap({ ...staticMap, disabled: true }, "test")).toMatchObject({ disabled: true });
+  expect(normalizeMap({ ...descriptor, disabled: false }, "test")).toMatchObject({ disabled: false });
+  expect(normalizeMap(descriptor, "test")).not.toHaveProperty("disabled");
+  expect(() => normalizeMap({ ...descriptor, disabled: "yes" } as unknown as C3NavMapConfiguration, "test")).toThrow(/disabled must be a boolean/);
+  expect(() => normalizeMap({ ...staticMap, disabled: 1 } as unknown as StaticMap, "test")).toThrow(/disabled must be a boolean/);
+  const talk = session();
+  addMapNavigationLinks([talk], [normalizeMap({ ...descriptor, disabled: true }, "test")]);
+  expect(talk.links).toEqual([]);
+});
+
 async function dump(config: Configuration): Promise<ConferenceData> {
   const dir = mkdtempSync(join(tmpdir(), "ocdata-maps-"));
   try {
@@ -184,6 +195,20 @@ test("event mappings override legacy schedule mappings without removing other ro
   await dump(config);
   expect((spy.mock.calls[0][3][0] as ScheduleJSONDataSourceFormat).c3nav?.locationIdToNavSlug).toEqual({ other: "other-room" });
   expect(source.c3nav?.locationIdToNavSlug.hall).toBe("old-hall");
+});
+
+test("a disabled event map is still published but keeps legacy schedule mappings", async () => {
+  const config = configuration();
+  config.maps = [{ ...descriptor, disabled: true }];
+  config.sources = [{
+    format: "scheduleJSON", eventId: "test", scheduleURL: "https://example.test/schedule.json",
+    defaultTrack: { id: "track", type: "track", event: "test", label_en: "Track", color: [0, 0, 0, 1] },
+    c3nav: { baseUrl: "https://old.example.test/l/", locationIdToNavSlug: { hall: "old-hall" } },
+  } as ScheduleJSONDataSourceFormat];
+  const spy = jest.spyOn(scheduleJSON, "sourceData").mockResolvedValue([]);
+  const data = await dump(config);
+  expect(data.maps?.[0]).toMatchObject({ id: "venue", disabled: true });
+  expect((spy.mock.calls[0][3][0] as ScheduleJSONDataSourceFormat).c3nav?.locationIdToNavSlug).toEqual({ hall: "old-hall" });
 });
 
 test("39C3 exposes all verified main and intermediate levels alongside existing PDF maps", async () => {

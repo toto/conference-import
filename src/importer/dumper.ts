@@ -157,7 +157,7 @@ export async function dumpNormalizedConference(configuration: Configuration, des
   });
 
   // Event-level navigation takes precedence; keep legacy mappings for other rooms.
-  const mappedLocations = new Set(eventMaps.flatMap(map => map.provider === "c3nav"
+  const mappedLocations = new Set(eventMaps.flatMap(map => map.provider === "c3nav" && map.disabled !== true
     ? Object.keys(map.c3nav.location_id_to_slug ?? {}) : []));
   const scheduleSources = sources.map(source => {
     if (!(isScheduleJSONDataSourceFormat(source) || isScheduleV2DataSourceFormat(source)) || !source.c3nav) return source;
