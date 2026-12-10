@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["lib/index.js", "--serve", "--", "local-data/out-39c3.json", "local-data/out-40c3.json"],
+      "port": 5000
+    }
+  ]
+}
