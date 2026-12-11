@@ -25,6 +25,9 @@ export interface Session extends MiniSession {
   duration?: number
   day?: Day
   location?: MiniLocation
+  /** Free-text hint where the session takes place (e.g. "By the elevator to the big room").
+   *  Not a structured location: shown next to (or instead of) `location`. */
+  location_note?: string | null
   track: MiniTrack
   format?: Format
   level?: Level 
@@ -49,6 +52,6 @@ export enum SessionState {
 }
 
 export function stateForSession(session: Session): SessionState {
-  if (session.begin && session.end && session.location) return SessionState.SCHEDULED;
+  if (session.begin && session.end && (session.location || session.location_note)) return SessionState.SCHEDULED;
   return SessionState.PLANNED;
 }

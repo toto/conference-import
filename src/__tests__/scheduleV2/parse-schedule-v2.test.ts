@@ -3,6 +3,7 @@ import * as path from "path";
 import { parseScheduleV2 } from "../../dataSources/scheduleV2";
 import { localizedString, absoluteUrl, ScheduleV2Data } from "../../dataSources/scheduleV2/converters";
 import { ScheduleV2DataSourceFormat } from "../../dataSources/scheduleV2/dataFormat";
+import { stateForSession, SessionState } from "../../models/session";
 import { addLiveStreamEnclosures, audioStreamsWithFallback, parseVocStreams, VocLiveStreamType } from "../../dataSources/voc-live/voc-live";
 
 const fixture: ScheduleV2Data = JSON.parse(fs.readFileSync(
@@ -67,9 +68,9 @@ describe("schedule v2", () => {
 
   it("parses rooms, stream ids and subconferences", () => {
     const { locations, locationIdToStreamId, subconferences } = parse();
-    expect(locations.map(l => l.label_en)).toEqual(["access", "distribute", "fork", "inspect", "modify", "Späti x Komona", "t.b.d."]);
-    expect(locations.map(l => l.is_stage)).toEqual([true, true, true, true, true, true, false]);
-    expect(locations.map(l => l.order_index)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(locations.map(l => l.label_en)).toEqual(["access", "distribute", "fork", "inspect", "modify", "Späti x Komona"]);
+    expect(locations.map(l => l.is_stage)).toEqual([true, true, true, true, true, true]);
+    expect(locations.map(l => l.order_index)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(locationIdToStreamId[ACCESS_ROOM]).toBe("access");
     expect(subconferences).toEqual([{ type: "subconference", id: "spaetverkauf", label: "Spätverkauf", event: "40c3" }]);
 
@@ -78,13 +79,29 @@ describe("schedule v2", () => {
     expect(spaeti.will_be_recorded).toBe(false);
   });
 
-  it("handles events with a location instead of a room and relative links", () => {
+  it("turns a free-text location instead of a room into a location note", () => {
     const session = parse().sessions.find(s => s.id === LOCATION_EVENT)!;
-    expect(session.location).toEqual({ id: "t-b-d-", label_en: "t.b.d.", label_de: "t.b.d." });
+    expect(session.location).toBeUndefined();
+    expect(session.location_note).toBe("t.b.d.");
+    expect(stateForSession(session)).toBe(SessionState.SCHEDULED);
     expect(session.lang.id).toBe("de");
     expect(session.will_be_recorded).toBeUndefined();
     expect(session.links.map(l => l.url)).toContain("https://events.ccc.de/congress/2026/hub/de/assembly/vegan_chaos/");
     expect(session.links.find(l => l.url === "https://chaos.social/@vegan")).toBeTruthy();
+  });
+
+  it("has no location note for room-only events", () => {
+    const session = parse().sessions.find(s => s.id === OPENING)!;
+    expect(session.location_note).toBeNull();
+  });
+
+  it("keeps the room and adds the location note if an event has both", () => {
+    const data: ScheduleV2Data = JSON.parse(JSON.stringify(fixture));
+    const event = data.schedule.events.find(e => e.guid === OPENING)!;
+    event.location = { name: "  By the elevator to the big room " };
+    const session = parseScheduleV2(data, config).sessions.find(s => s.id === OPENING)!;
+    expect(session.location).toEqual({ id: ACCESS_ROOM, label_en: "access", label_de: "access" });
+    expect(session.location_note).toBe("By the elevator to the big room");
   });
 
   it("marks canceled sessions and only adds feedback after the session", () => {
