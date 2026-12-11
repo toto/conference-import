@@ -179,10 +179,15 @@ export async function dumpNormalizedConference(configuration: Configuration, des
     if (result.pois && pois) result.pois = result.pois.concat(pois);
   });
 
+  // `scheduleV2.sourceData` returns one result per scheduleV2 source, in order
+  const scheduleV2Sources = scheduleSources.filter(isScheduleV2DataSourceFormat);
   const scheduleV2Data = await scheduleV2.sourceData(event, days, subconferences, scheduleSources);
-  await asyncForEach(scheduleV2Data, async data => {
+  await asyncForEach(scheduleV2Data, async (data, index) => {
     if (data.sessions.length === 0) return;
-    const { sessions, speakers, maps, tracks, locations, pois, subconferences } = await processData(data, options);
+    const processed = await processData(data, options);
+    const { speakers, maps, tracks, locations, pois, subconferences } = processed;
+    // Must run after processData, which assigns the days
+    const sessions = scheduleV2.applyOmitDayWorkaround(processed.sessions, scheduleV2Sources[index]);
     result.sessions = result.sessions.concat(sessions);
     result.speakers = result.speakers.concat(speakers);
     result.tracks = result.tracks.concat(tracks);

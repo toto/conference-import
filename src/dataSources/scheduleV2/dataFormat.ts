@@ -67,4 +67,11 @@ export interface ScheduleV2DataSourceFormat extends DataSourceFormat {
 
   /** No events after this time will be included if set. ISO 8601 timestamp. */
   endTimestamp?: string;
+
+  /**
+   * Workaround for a client bug: export no `day` for every session without a
+   * `location` (e.g. only a `location_note`), even if its day is known.
+   * Remove (or set to `false`) once the apps handle these sessions.
+   */
+  omitDayForSessionsWithoutLocation?: boolean;
 }
