@@ -50,6 +50,10 @@ event places (events without a room) become non-stage locations. Missing VOC
 data (e.g. media.ccc.de answering 404 before the event) is logged and skipped
 instead of failing the import.
 
+`omitDayForSessionsWithoutLocation: true` is a temporary client workaround: every
+session without a `location` is exported without a `day`, even when its day is
+known. Remove it once the apps handle these sessions (enabled for 40C3).
+
 ## c3nav indoor maps
 
 Add a top-level `maps` array to any event configuration, independently of its

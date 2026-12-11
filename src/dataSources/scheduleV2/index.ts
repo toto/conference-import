@@ -80,6 +80,20 @@ async function singleSourceData(event: ConferenceModel.Event, days: ConferenceMo
 }
 
 /**
+ * Client workaround (`omitDayForSessionsWithoutLocation`): sessions without a location
+ * get no `day`, as if none was found. Run after days were assigned.
+ */
+export function applyOmitDayWorkaround(sessions: ConferenceModel.Session[], source: ScheduleV2DataSourceFormat): ConferenceModel.Session[] {
+  if (source.omitDayForSessionsWithoutLocation !== true) return sessions;
+  return sessions.map(session => {
+    if (session.location) return session;
+    const withoutDay = { ...session };
+    delete withoutDay.day;
+    return withoutDay;
+  });
+}
+
+/**
  * Adds VOC live streams, media.ccc.de recordings and (optionally) ReLive recordings.
  * Each step is optional: if VOC has no data for the conference yet (e.g. before the event
  * media.ccc.de answers 404) the sessions are imported without it instead of failing the import.

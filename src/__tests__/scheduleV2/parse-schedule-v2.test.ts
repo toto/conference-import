@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { parseScheduleV2 } from "../../dataSources/scheduleV2";
+import { applyOmitDayWorkaround, parseScheduleV2 } from "../../dataSources/scheduleV2";
 import { localizedString, absoluteUrl, ScheduleV2Data } from "../../dataSources/scheduleV2/converters";
 import { ScheduleV2DataSourceFormat } from "../../dataSources/scheduleV2/dataFormat";
 import { stateForSession, SessionState } from "../../models/session";
@@ -102,6 +102,20 @@ describe("schedule v2", () => {
     const session = parseScheduleV2(data, config).sessions.find(s => s.id === OPENING)!;
     expect(session.location).toEqual({ id: ACCESS_ROOM, label_en: "access", label_de: "access" });
     expect(session.location_note).toBe("By the elevator to the big room");
+  });
+
+  it("omits the day of sessions without location only if the workaround is enabled", () => {
+    const day = { id: "2026-12-27", type: "day" as const, event: "40c3", label_en: "Day 1", label_de: "Tag 1", date: "2026-12-27" };
+    const sessions = parse().sessions.map(s => ({ ...s, day }));
+
+    expect(applyOmitDayWorkaround(sessions, config)).toBe(sessions);
+
+    const result = applyOmitDayWorkaround(sessions, { ...config, omitDayForSessionsWithoutLocation: true });
+    const locationEvent = result.find(s => s.id === LOCATION_EVENT)!;
+    expect(locationEvent).not.toHaveProperty("day");
+    expect(result.find(s => s.id === OPENING)!.day).toEqual(day);
+    // input is left untouched
+    expect(sessions.find(s => s.id === LOCATION_EVENT)!.day).toEqual(day);
   });
 
   it("marks canceled sessions and only adds feedback after the session", () => {
