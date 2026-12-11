@@ -185,6 +185,7 @@ An event is one chronologically delimited total of sessions. Like a yearly confe
  "location": {
   "id": "rp14-location-stage-7", "label_de": "Stage 7", "label_en": "Stage 7"
  },
+ "location_note": "By the elevator to the big room",
  "track": {
   "id": "media", "label_de": "Medien", "label_en": "Media"
  },
@@ -300,6 +301,7 @@ Sessions also have two special fields: enclosures and links:
 Optional fields:
 
 * `subtitle`
+* `location_note`: Free-text hint where the session takes place, e.g. `"By the elevator to the big room"` or `"TBA"`. Not a structured location: show it next to `location`, or on its own when `location` is missing. `null` or missing if there is none.
 * `will_be_recorded`, assume `false` if missing
 * `cancelled`, assume `false` if missing
 * `translations`: Languages this talk is translated into (live interpretation, dubbed recordings). If present an Array of Dictionaries similar to `lang` field.

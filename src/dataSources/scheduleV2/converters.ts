@@ -166,7 +166,9 @@ export function trackId(track: ScheduleV2Track): string {
 export function locationsFromJson(data: ScheduleV2Data, config: ScheduleV2DataSourceFormat): ConferenceModel.Location[] {
   const rooms = data.schedule.conference.rooms ?? [];
 
-  const result: ConferenceModel.Location[] = rooms.map((room, index) => ({
+  // Only rooms listed in the conference are locations. Free-text event places
+  // (`event.location`, e.g. "TBA", "In front of Kinky Geeks") become a session's `location_note`.
+  return rooms.map((room, index) => ({
     id: room.guid,
     type: 'location',
     event: config.eventId,
@@ -175,31 +177,12 @@ export function locationsFromJson(data: ScheduleV2Data, config: ScheduleV2DataSo
     is_stage: room.type ? STAGE_ROOM_TYPES.includes(room.type) : false,
     order_index: index,
   }));
-
-  // Events without a room may name a free-text place (assembly tables, offsite, "TBD", …).
-  // These are never stages and are ordered after the schedule rooms.
-  const ids = new Set(result.map(l => l.id));
-  for (const event of data.schedule.events) {
-    if (event.room || !event.location?.name || !isImportableEvent(event)) continue;
-    const id = placeLocationId(event.location);
-    if (ids.has(id)) continue;
-    ids.add(id);
-    result.push({
-      id,
-      type: 'location',
-      event: config.eventId,
-      label_en: event.location.name,
-      label_de: event.location.name,
-      is_stage: false,
-      order_index: result.length,
-    });
-  }
-
-  return result;
 }
 
-function placeLocationId(location: ScheduleV2Location): string {
-  return mkId(location.name);
+/** Free-text place of an event, if any (not a structured location) */
+export function locationNote(event: ScheduleV2Event): string | null {
+  const name = event.location?.name?.trim();
+  return name ? name : null;
 }
 
 /** Maps location ids (room guids) to the C3VOC stream ids given in the schedule */
@@ -272,8 +255,8 @@ export function sessionsFromJson(data: ScheduleV2Data, locations: ConferenceMode
     if (!isImportableEvent(event)) continue;
 
     const room = event.room ? roomsByGuid.get(event.room.guid) ?? null : null;
-    const locationId = event.room ? event.room.guid : event.location?.name ? placeLocationId(event.location) : undefined;
-    const fullLocation = locationId ? locations.find(l => l.id === locationId) ?? null : null;
+    const roomGuid = event.room?.guid;
+    const fullLocation = roomGuid ? locations.find(l => l.id === roomGuid) ?? null : null;
 
     const subconferenceId = fullLocation ? locationIdToSubconferenceId.get(fullLocation.id) : undefined;
     const subconference = subconferenceId ? subconferences.find(s => s.id === subconferenceId) : undefined;
@@ -351,9 +334,8 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
     const name = json.room.name ?? json.room.slug ?? json.room.guid;
     console.warn(`WARNING: Unknown room '${name}' (${json.room.guid})`);
     location = { id: json.room.guid, label_en: name, label_de: name };
-  } else if (json.location?.name) {
-    location = { id: placeLocationId(json.location), label_en: json.location.name, label_de: json.location.name };
   }
+  const location_note = locationNote(json);
 
   // Links
   const links: ConferenceModel.Link[] = [];
@@ -371,10 +353,11 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
   }
 
   if (json.location?.url) {
+    const url = absoluteUrl(json.location.url, context.baseUrl);
     links.push({
-      url: absoluteUrl(json.location.url, context.baseUrl),
+      url,
       type: "session-link",
-      title: json.location.name,
+      title: location_note ?? url,
       service: "web",
     });
   }
@@ -452,6 +435,7 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
     begin,
     end,
     location,
+    location_note,
     lang,
     speakers,
     enclosures,

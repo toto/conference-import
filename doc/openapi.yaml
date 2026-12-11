@@ -710,6 +710,12 @@ components:
             Location reference. iOS client builds before toto/ConferenceApp#22
             reset an absent `is_stage` to `false`; later builds merge only the
             fields present. Embedding the full `Location` is safe for all builds.
+        location_note:
+          type: [string, 'null']
+          description: |
+            Free-text hint where the session takes place, e.g. "By the elevator
+            to the big room" or "TBA". Not a structured location: show it next
+            to `location`, or on its own when `location` is absent.
         track:
           allOf: [{ $ref: '#/components/schemas/MiniTrack' }]
           description: |
