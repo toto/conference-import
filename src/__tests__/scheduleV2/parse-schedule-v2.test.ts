@@ -90,6 +90,49 @@ describe("schedule v2", () => {
     expect(session.links.find(l => l.url === "https://chaos.social/@vegan")).toBeTruthy();
   });
 
+  describe("DO_NOT_RECORD flag", () => {
+    const willBeRecorded = (id: string, flags: string[] | null | undefined, c: ScheduleV2DataSourceFormat = config) => {
+      const data: ScheduleV2Data = JSON.parse(JSON.stringify(fixture));
+      data.schedule.events.find(e => e.guid === id)!.flags = flags;
+      return parseScheduleV2(data, c).sessions.find(s => s.id === id)!.will_be_recorded;
+    };
+
+    it("overrides a room that is recorded by default", () => {
+      expect(willBeRecorded(OPENING, ["DO_NOT_RECORD"])).toBe(false);
+      expect(willBeRecorded(OPENING, ["DO_NOT_STREAM", "DO_NOT_RECORD"])).toBe(false);
+    });
+
+    it("only affects the flagged event", () => {
+      const data: ScheduleV2Data = JSON.parse(JSON.stringify(fixture));
+      data.schedule.events.find(e => e.guid === OPENING)!.flags = ["DO_NOT_RECORD"];
+      const others = (d: ScheduleV2Data) => parseScheduleV2(d, config).sessions
+        .filter(s => s.id !== OPENING).map(s => [s.id, s.will_be_recorded]);
+      expect(others(data)).toEqual(others(fixture));
+    });
+
+    it("overrides recordedLocationIds", () => {
+      const data: ScheduleV2Data = JSON.parse(JSON.stringify(fixture));
+      delete data.schedule.conference.rooms!.find(r => r.guid === ACCESS_ROOM)!.features;
+      const c = { ...config, voc: { slug: "40c3", recordedLocationIds: [ACCESS_ROOM] } };
+      const opening = () => parseScheduleV2(data, c).sessions.find(s => s.id === OPENING)!;
+      expect(opening().will_be_recorded).toBe(true);
+      data.schedule.events.find(e => e.guid === OPENING)!.flags = ["DO_NOT_RECORD"];
+      expect(opening().will_be_recorded).toBe(false);
+    });
+
+    it("marks events without a room as not recorded", () => {
+      expect(willBeRecorded(LOCATION_EVENT, ["DO_NOT_RECORD"])).toBe(false);
+    });
+
+    it("falls back to the room if the flag is missing", () => {
+      for (const flags of [undefined, null, [], ["SOME_OTHER_FLAG"]]) {
+        expect(willBeRecorded(OPENING, flags)).toBe(true);
+        expect(willBeRecorded(SPAETI_EVENT, flags)).toBe(false);
+        expect(willBeRecorded(LOCATION_EVENT, flags)).toBeUndefined();
+      }
+    });
+  });
+
   it("has no location note for room-only events", () => {
     const session = parse().sessions.find(s => s.id === OPENING)!;
     expect(session.location_note).toBeNull();

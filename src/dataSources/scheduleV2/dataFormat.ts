@@ -45,7 +45,8 @@ export interface ScheduleV2DataSourceFormat extends DataSourceFormat {
     useReliveRecordings?: boolean;
 
     /** will be recorded will be set to `true` for any session where the location is
-     *  one of these IDs (unless the room's recording feature says otherwise) */
+     *  one of these IDs (unless the room's recording feature or the event's
+     *  `DO_NOT_RECORD` flag says otherwise) */
     recordedLocationIds?: string[];
   };
 
