@@ -65,6 +65,8 @@ export interface ScheduleV2Event {
   links?: ScheduleV2Reference[]
   attachments?: ScheduleV2Reference[]
   state?: ScheduleV2EventState | null
+  /** UPPER_SNAKE_CASE flags, e.g. `DO_NOT_RECORD`. Unknown flags are ignored. */
+  flags?: string[] | null
 }
 
 export interface ScheduleV2Person {
@@ -125,6 +127,9 @@ const META_EVENT_TYPES = ["BREAK", "META"];
 
 /** Events in these states are not (or no longer) part of the schedule */
 const HIDDEN_EVENT_STATES: ScheduleV2EventState[] = ["REJECTED", "WITHDRAWN", "DELETED"];
+
+/** Event flag: the speakers opted out of recording */
+const DO_NOT_RECORD_FLAG = "DO_NOT_RECORD";
 
 const STAGE_ROOM_TYPES = ["LECTURE_HALL", "STAGE"];
 
@@ -404,6 +409,10 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
   } else if (recording === "NOT_RECORDED_BY_DEFAULT"
     || recording === "RECORDING_FORBIDDEN"
     || recording === "RECORDING_NOT_POSSIBLE") {
+    will_be_recorded = false;
+  }
+  // The opt-out of a single event overrides the room. A missing flag says nothing about recording.
+  if (json.flags?.includes(DO_NOT_RECORD_FLAG)) {
     will_be_recorded = false;
   }
 

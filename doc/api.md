@@ -302,7 +302,7 @@ Optional fields:
 
 * `subtitle`
 * `location_note`: Free-text hint where the session takes place, e.g. `"By the elevator to the big room"` or `"TBA"`. Not a structured location: show it next to `location`, or on its own when `location` is missing. `null` or missing if there is none.
-* `will_be_recorded`, assume `false` if missing
+* `will_be_recorded`: `true` if a recording is expected, `false` if the session will not be recorded. If missing it is unknown, do not assume `false`.
 * `cancelled`, assume `false` if missing
 * `translations`: Languages this talk is translated into (live interpretation, dubbed recordings). If present an Array of Dictionaries similar to `lang` field.
 * `captions`: Languages this talk is closed-captioned or subtitled in. If present an Array of Dictionaries similar to `lang` field.

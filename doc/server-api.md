@@ -271,7 +271,8 @@ Required fields are in **bold**. For types and the full list, see `openapi.yaml`
 **`enclosures[]`**, **`links[]`**, `subtitle`, `description_format`, `begin`, `end`,
 `duration`, `day`, `location`, `format`, `level`, `translations[]`, `captions[]`,
 `translated_langs[]` (deprecated, use `translations[]`), `subconference`,
-`will_be_recorded`, `cancelled` (absent means `false`), `related_sessions[]`.
+`will_be_recorded` (absent means unknown), `cancelled` (absent means `false`),
+`related_sessions[]`.
 `translations[]` and `captions[]` list the languages a session is translated into or
 captioned in. They don't depend on `enclosures[]`: a session can list them without any stream.
 
