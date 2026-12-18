@@ -149,18 +149,18 @@
       "endTimestamp": "2026-12-30T18:00:00+01:00",
       "defaultTrack": {
         "id": "congress",
-        "label_en": "Congress",
-        "label_de": "Congress",
+        "label_en": "Community Content",
+        "label_de": "Community Content",
         "color": [
-          117,
-          180,
-          75,
+          238,
+          93,
+          162,
           1
         ],
         "darkColor": [
-          117,
-          180,
-          75,
+          238,
+          93,
+          162,
           1
         ]
       },
@@ -182,18 +182,18 @@
       "endTimestamp": "2026-12-30T18:00:00+01:00",
       "defaultTrack": {
         "id": "congress",
-        "label_en": "Congress",
-        "label_de": "Congress",
+        "label_en": "Community Content",
+        "label_de": "Community Content",
         "color": [
-          117,
-          180,
-          75,
+          238,
+          93,
+          162,
           1
         ],
         "darkColor": [
-          117,
-          180,
-          75,
+          238,
+          93,
+          162,
           1
         ]
       },
@@ -215,18 +215,18 @@
       "defaultTrack": {
         "id": "40c3-ccc",
         "event": "40c3",
-        "label_en": "CCC",
-        "label_de": "CCC",
+        "label_en": "Community Content",
+        "label_de": "Community Content",
         "color": [
-          117,
-          180,
-          75,
+          238,
+          93,
+          162,
           1
         ],
         "darkColor": [
-          117,
-          180,
-          75,
+          238,
+          93,
+          162,
           1
         ]
       },
@@ -236,19 +236,19 @@
         {
           "id": "40c3-ccc",
           "color": [
-            117,
-            180,
-            75,
+            238,
+            93,
+            162,
             1
           ],
           "darkColor": [
-            117,
-            180,
-            75,
+            238,
+            93,
+            162,
             1
           ],
-          "label_de": "CCC",
-          "label_en": "CCC"
+          "label_de": "Community Content",
+          "label_en": "Community Content"
         },
         {
           "id": "40c3-entertainment",
