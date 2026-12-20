@@ -25,7 +25,34 @@ The served HTTP API is specified in [doc/server-api.md](doc/server-api.md) with 
 machine-readable [OpenAPI 3.1 spec](doc/openapi.yaml). Use these to build clients or a
 compatible server.
 
-### Debug / Development options
+### Debug server for app development
+
+`--debug-serve` serves the same API from importer output files or API event URLs,
+and lets you switch each event to a simulated past, live or upcoming conference:
+
+```bash
+node lib/index.js --debug-serve -- https://api.conference.systems/api/39c3 local-data/out-40c3.json
+```
+
+Switch modes at `http://localhost:5001/_debug/`. Each switch changes `updatedAt`, so
+apps pick it up on their next refresh.
+
+| Mode | Schedule | Media (public HLS test streams) |
+| --- | --- | --- |
+| `past` | Ended `daysAgo` days ago (default 3) | Recordings for recorded sessions |
+| `live` | Day `liveDay` is today; its busiest moment (or `liveTime`) is now | Livestreams on ~2/3 of stages; recordings once sessions end |
+| `upcoming` | Starts in `daysUntil` days (default 7) | Livestreams on the streamed stages |
+| `original` | Unchanged | Unchanged |
+
+Sessions keep their wall-clock time in the event's time zone. Set defaults with
+`--mode`, `--live-day`, `--live-time`, `--days-ago`, `--days-until` and `--port`
+(default 5001), or switch from the command line:
+
+```bash
+curl -X POST 'http://localhost:5001/_debug/api/events/39c3?mode=live&liveDay=2'
+```
+
+### Legacy debug options for `--serve`
 
 - Set `LIVE_DEBUG=true` to fake the conference to be currently live
 - Alternatively set `TIME_START_DEBUG=<date>` where `<date>` is any format that [MomentJS](https://momentjs.com) can parse. This will be the start point of the first session.

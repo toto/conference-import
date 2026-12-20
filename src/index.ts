@@ -1,6 +1,8 @@
 import * as process from 'process';
 import { Configuration, dumpNormalizedConference } from './importer/dumper';
 import { serveEvents } from './server';
+import { serveDebug } from './debug-server';
+import { simulationModes } from './debug-server/simulate';
 import { readFileSync, writeFileSync, unlinkSync } from 'fs';
 import * as minimist from 'minimist';
 import * as path from "path";
@@ -8,12 +10,17 @@ import * as fs from "fs";
 
 enum COMMAND {
   IMPORT = 'import',
-  SERVE = 'serve'
+  SERVE = 'serve',
+  DEBUG_SERVE = 'debug-serve',
 }
 
 function printHelp() {
   console.log("Help:");
   console.log("  -h|--help\tprint this help");
+  console.log("  --import --config <config.json> --out <out.json>\timport a conference");
+  console.log("  --serve [-J <dir>] -- <out.json>...\tserve importer output");
+  console.log("  --debug-serve [--port 5001] [--mode past|live|upcoming|original] -- <out.json|API event URL>...");
+  console.log("\t\tserve a simulated past/running/upcoming conference, controlled at /_debug/");
 }
 
 const argv = minimist(process.argv, 
@@ -39,6 +46,38 @@ if (argv[COMMAND.IMPORT] && argv.config && argv.out) {
     console.info('Exported to', exportDir);
   }).catch(error => console.error(error.toString()));  
 
+} else if (argv[COMMAND.DEBUG_SERVE]) {
+  const sources = (argv["--"] ?? []).filter(arg => arg !== COMMAND.DEBUG_SERVE)
+    .map(p => (/^https?:\/\//i.test(p) ? p : path.normalize(p)));
+  if (argv.jsonDir) {
+    const dirPath = path.normalize(argv.jsonDir);
+    fs.readdirSync(dirPath, { withFileTypes: true })
+      .filter(d => d.isFile() && d.name.endsWith('.json'))
+      .forEach(d => sources.push(path.join(dirPath, d.name)));
+  }
+  if (sources.length === 0) {
+    console.error("No sources. Pass importer output files or API event URLs (e.g. https://api.conference.systems/api/39c3) after --");
+    process.exit(-1);
+  }
+  const mode = argv.mode ?? 'live';
+  if (!simulationModes.includes(mode)) {
+    console.error(`--mode must be one of ${simulationModes.join(', ')}`);
+    process.exit(-1);
+  }
+  const num = (v: unknown) => (v === undefined ? undefined : Number(v));
+  serveDebug(sources, {
+    port: argv.port ? Number(argv.port) : undefined,
+    defaults: {
+      mode,
+      liveDay: num(argv['live-day']),
+      liveTime: argv['live-time'] !== undefined ? String(argv['live-time']) : undefined,
+      daysAgo: num(argv['days-ago']),
+      daysUntil: num(argv['days-until']),
+    },
+  }).catch(error => {
+    console.error(error);
+    process.exit(1);
+  });
 } else if (argv[COMMAND.SERVE] && argv["--"]) {
 
   let files: string[] = [];
