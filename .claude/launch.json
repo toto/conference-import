@@ -4,8 +4,28 @@
     {
       "name": "api-server",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["lib/index.js", "--serve", "--", "local-data/out-39c3.json", "local-data/out-40c3.json"],
+      "runtimeArgs": [
+        "lib/index.js",
+        "--serve",
+        "--",
+        "local-data/out-39c3.json",
+        "local-data/out-40c3.json"
+      ],
       "port": 5000
+    },
+    {
+      "name": "debug-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "lib/index.js",
+        "--debug-serve",
+        "--port",
+        "5001",
+        "--",
+        "https://api.conference.systems/api/39c3",
+        "https://api.conference.systems/api/40c3"
+      ],
+      "port": 5001
     }
   ]
 }
