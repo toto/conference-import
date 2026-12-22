@@ -2,6 +2,7 @@ import * as express from "express";
 import * as fs from "fs";
 import moment = require("moment-timezone");
 import { EventDataStore, ResourceName, resourceNames } from "./eventDataStore";
+import { loadResponseFilters, ResponseFilters, watchResponseFilters } from "./responseFilters";
 
 
 
@@ -23,6 +24,9 @@ function wrapInResponseData<T>(data: T[], updatedAt?: Date): Response<T> {
 
 function isNotModified(req: express.Request, updatedAt?: Date): boolean {
   if (!updatedAt) return false;
+  // If-None-Match takes precedence (RFC 9110) and is handled by Express. The date alone
+  // can't tell apart the variants that response filters create for different clients.
+  if (req.header('if-none-match')) return false;
   const header = req.header('if-modified-since');
   if (!header) return false;
   const since = Date.parse(header);
@@ -96,16 +100,27 @@ export function watchStores(
   });
 }
 
-export function buildApp(stores: Map<string, EventDataStore>): express.Application {
+export function buildApp(
+  stores: Map<string, EventDataStore>,
+  filters: ResponseFilters = new ResponseFilters(),
+): express.Application {
   const app = express();
+
+  /** A changed filter changes responses just like changed data does. */
+  const updatedAtOf = (store: EventDataStore): Date =>
+    filters.updatedAt && filters.updatedAt > store.updatedAt ? filters.updatedAt : store.updatedAt;
+
+  const present = <T extends object>(req: express.Request, store: EventDataStore, resource: string, item: T) =>
+    withUpdatedAt(filters.apply(item, resource, store.event.id, req.header('user-agent')), updatedAtOf(store));
 
   app.get("/events", (req, res) => {
     const storeList = Array.from(stores.values());
-    const events = storeList.map(s => withUpdatedAt(s.event, s.updatedAt));
-    const latest = storeList.reduce<Date | undefined>(
-      (acc, s) => (!acc || s.updatedAt > acc ? s.updatedAt : acc),
+    const events = storeList.map(s => present(req, s, "events", s.event));
+    const latest = storeList.map(updatedAtOf).reduce<Date | undefined>(
+      (acc, date) => (!acc || date > acc ? date : acc),
       undefined,
     );
+    if (filters.varies("events")) res.vary("User-Agent");
     return ok(res, events, latest);
   });
 
@@ -127,23 +142,27 @@ export function buildApp(stores: Map<string, EventDataStore>): express.Applicati
       if (!store) return notFound(res);
 
       const resourceKey = resource as ResourceName;
+      const updatedAt = updatedAtOf(store);
+      if (filters.varies(resourceKey, eventId)) res.vary("User-Agent");
       if (resourceId) {
         const singularResource = store.resourceForId(resourceKey, resourceId);
         if (!singularResource) return notFound(res);
-        return ok(res, [withUpdatedAt(singularResource, store.updatedAt)], store.updatedAt);
+        return ok(res, [present(req, store, resourceKey, singularResource)], updatedAt);
       }
-      const items = store.resources(resourceKey).map(r => withUpdatedAt(r, store.updatedAt));
-      return ok(res, items, store.updatedAt);
+      const items = store.resources(resourceKey).map(r => present(req, store, resourceKey, r));
+      return ok(res, items, updatedAt);
     }
   );
 
   return app;
 }
 
-export async function serveEvents(files: string[], server = '0.0.0.0', port = 5000) {
+export async function serveEvents(files: string[], server = '0.0.0.0', port = 5000, filtersPath?: string) {
   const fakeLiveDate = parseFakeLiveDate();
   const stores = loadStores(files, fakeLiveDate);
-  const app = buildApp(stores);
+  const filters = filtersPath ? loadResponseFilters(filtersPath) : undefined;
+  const app = buildApp(stores, filters);
+  if (filtersPath && filters) watchResponseFilters(filtersPath, filters);
   watchStores(files, stores, fakeLiveDate);
   return new Promise((resolve) => {
     app.listen(port, server, () => {

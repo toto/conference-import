@@ -18,8 +18,8 @@ function printHelp() {
   console.log("Help:");
   console.log("  -h|--help\tprint this help");
   console.log("  --import --config <config.json> --out <out.json>\timport a conference");
-  console.log("  --serve [-J <dir>] -- <out.json>...\tserve importer output");
-  console.log("  --debug-serve [--port 5001] [--mode past|live|upcoming|original] -- <out.json|API event URL>...");
+  console.log("  --serve [-J <dir>] [--response-filters <filters.json>] -- <out.json>...\tserve importer output");
+  console.log("  --debug-serve [--port 5001] [--mode past|live|upcoming|original] [--response-filters <filters.json>] -- <out.json|API event URL>...");
   console.log("\t\tserve a simulated past/running/upcoming conference, controlled at /_debug/");
 }
 
@@ -32,6 +32,11 @@ const argv = minimist(process.argv,
       jsonDir: 'J'
     }
   });
+const filtersPath: string | undefined = argv['response-filters'];
+if (filtersPath !== undefined && (typeof filtersPath !== 'string' || !filtersPath)) {
+  console.error('--response-filters needs a file');
+  process.exit(1);
+}
 if (argv['help'] || argv._.length === 0) {
   printHelp();
   process.exit(0);
@@ -67,6 +72,7 @@ if (argv[COMMAND.IMPORT] && argv.config && argv.out) {
   const num = (v: unknown) => (v === undefined ? undefined : Number(v));
   serveDebug(sources, {
     port: argv.port ? Number(argv.port) : undefined,
+    filtersPath,
     defaults: {
       mode,
       liveDay: num(argv['live-day']),
@@ -111,9 +117,12 @@ if (argv[COMMAND.IMPORT] && argv.config && argv.out) {
   }
 
   
-  serveEvents(files).then(() => {
+  serveEvents(files, undefined, undefined, filtersPath).then(() => {
     console.log('Serving…');
-  }).catch(error => console.error(error));
+  }).catch(error => {
+    console.error(error);
+    process.exit(1);
+  });
 } else {
   printHelp();
 }

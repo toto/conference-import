@@ -165,13 +165,17 @@ A compatible server MUST:
    (`Sun, 25 Oct 2026 13:54:24 GMT`).
 3. Answer `304 Not Modified` with an empty body when the request has
    `If-Modified-Since` and `floor(updatedAt / 1s) <= floor(If-Modified-Since / 1s)`.
-   An unparsable header is ignored.
+   An unparsable header is ignored. If the request also has `If-None-Match`, that header
+   decides instead.
 4. For `/events`, use the **latest** update timestamp across all served events for the
    envelope and `Last-Modified`. Each event object carries its own event's `updatedAt`.
 
 A compatible server SHOULD send an `ETag` and honor `If-None-Match` with a `304`. The
 reference server gets a weak ETag from Express (`W/"<len>-<hash>"`). Clients MUST NOT
 depend on the ETag format.
+
+The reference server can [change responses per client](./response-filters.md). Affected
+responses carry `Vary: User-Agent`, and the update timestamp is never older than the filters.
 
 When a server updates data, the change MUST be atomic per event. A client must never see
 sessions from the new import with speakers from the old one.

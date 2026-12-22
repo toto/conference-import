@@ -4,6 +4,7 @@ import * as moment from 'moment-timezone';
 import { ConferenceData } from '../importer/importer';
 import { buildApp } from '../server';
 import { EventDataStore } from '../server/eventDataStore';
+import { loadResponseFilters, watchResponseFilters } from '../server/responseFilters';
 import { loadSource } from './sources';
 import {
   SimulationMode, SimulationOptions, SimulationShift, SimulationSummary,
@@ -31,6 +32,8 @@ export interface DebugServerOptions {
   host?: string
   port?: number
   defaults?: SimulationOptions
+  /** Response filter file, see doc/response-filters.md. */
+  filtersPath?: string
 }
 
 /** Ticks this often to let live conferences progress (recordings appear, summary updates). */
@@ -211,7 +214,9 @@ export async function serveDebug(sources: string[], options: DebugServerOptions 
   const app = express();
   app.use('/_debug', debug);
   app.get('/', (req, res) => res.redirect('/_debug/'));
-  app.use(buildApp(stores));
+  const filters = options.filtersPath ? loadResponseFilters(options.filtersPath) : undefined;
+  app.use(buildApp(stores, filters));
+  if (options.filtersPath && filters) watchResponseFilters(options.filtersPath, filters);
 
   return new Promise<void>(resolve => {
     app.listen(port, host, () => {
