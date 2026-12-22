@@ -52,7 +52,8 @@ export interface C3NavFloor {
 export interface C3NavPositioning {
   /** Defaults to `{api_base_url}positioning/locate/`. */
   locate_url: string
-  /** Lowercase iBeacon proximity UUIDs to range; c3nav maps major/minor to positions. */
+  /** Lowercase iBeacon proximity UUIDs to range; c3nav maps major/minor to positions.
+   *  Empty while they aren't known yet, only with `location_enabled: false`. */
   ibeacon_uuids: string[]
   /** Whether clients may offer location on this map. Defaults to false, even when UUIDs are configured. */
   location_enabled: boolean

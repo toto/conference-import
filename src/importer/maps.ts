@@ -106,8 +106,8 @@ export function normalizeMap(map: MapConfiguration, eventId: string): Conference
       throw new Error(`${prefix}: positioning must be an object`);
     }
     const raw = positioningConfig.ibeacon_uuids;
-    if (!Array.isArray(raw) || raw.length === 0 || !raw.every(nonempty)) {
-      throw new Error(`${prefix}: positioning.ibeacon_uuids must be a nonempty string array`);
+    if (!Array.isArray(raw) || !raw.every(nonempty)) {
+      throw new Error(`${prefix}: positioning.ibeacon_uuids must be an array of nonempty strings`);
     }
     const ibeacon_uuids = [...new Set(raw.map(uuid => uuid.trim().toLowerCase()))];
     const invalid = ibeacon_uuids.find(uuid => !UUID_RE.test(uuid));
@@ -118,6 +118,9 @@ export function normalizeMap(map: MapConfiguration, eventId: string): Conference
     const location_enabled = positioningConfig.location_enabled ?? false;
     if (typeof location_enabled !== "boolean") {
       throw new Error(`${prefix}: positioning.location_enabled must be a boolean`);
+    }
+    if (location_enabled && ibeacon_uuids.length === 0) {
+      throw new Error(`${prefix}: positioning.location_enabled requires ibeacon_uuids`);
     }
     positioning = {
       locate_url: httpUrl(positioningConfig.locate_url ?? new URL("positioning/locate/", api_base_url).toString(),
