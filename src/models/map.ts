@@ -54,6 +54,8 @@ export interface C3NavPositioning {
   locate_url: string
   /** Lowercase iBeacon proximity UUIDs to range; c3nav maps major/minor to positions. */
   ibeacon_uuids: string[]
+  /** Whether clients may offer location on this map. Defaults to false, even when UUIDs are configured. */
+  location_enabled: boolean
 }
 
 export interface C3NavConnection {

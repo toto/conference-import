@@ -553,7 +553,8 @@ fields (`floor`, `floor_label_en`, `area`, `tiles`, `map_pdf_url`) do not apply.
     "location_id_to_slug": { "room-id": "hall-1" },
     "positioning": {
       "locate_url": "https://39c3.c3nav.de/api/v2/positioning/locate/",
-      "ibeacon_uuids": ["a142621a-2f42-09b3-245b-e1ac6356e9b0"]
+      "ibeacon_uuids": ["a142621a-2f42-09b3-245b-e1ac6356e9b0"],
+      "location_enabled": false
     }
   }
 }
@@ -581,8 +582,12 @@ Range every major/minor pair under each UUID (on iOS with
 `CLBeaconIdentityConstraint(uuid:)`) and POST the measurements to `locate_url`
 with `api_headers`; c3nav maps the major/minor pairs to positions on the server, so
 the beacon layout is not published here. `locate_url` defaults to
-`<api_base_url>positioning/locate/`. When `positioning` is absent, hide any
-"locate me" feature.
+`<api_base_url>positioning/locate/`. `location_enabled` says whether
+location is switched on for this map. It is always present in normalized output
+and is `false` unless the event's configuration sets it to `true`, so UUIDs may
+be published while location is still off. When `positioning` is absent or
+`location_enabled` is not `true`, do not range beacons and hide any "locate me"
+feature.
 
 `floors` is an optional configured metadata snapshot, sorted by `order_index`:
 

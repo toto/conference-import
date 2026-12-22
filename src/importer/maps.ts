@@ -115,10 +115,15 @@ export function normalizeMap(map: MapConfiguration, eventId: string): Conference
     if (ibeacon_uuids.length > MAX_IBEACON_UUIDS) {
       throw new Error(`${prefix}: iOS can monitor at most ${MAX_IBEACON_UUIDS} beacon regions`);
     }
+    const location_enabled = positioningConfig.location_enabled ?? false;
+    if (typeof location_enabled !== "boolean") {
+      throw new Error(`${prefix}: positioning.location_enabled must be a boolean`);
+    }
     positioning = {
       locate_url: httpUrl(positioningConfig.locate_url ?? new URL("positioning/locate/", api_base_url).toString(),
         `${prefix} positioning.locate_url`),
       ibeacon_uuids,
+      location_enabled,
     };
   }
   return {
