@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "name": "hide-ibeacon-positioning",
+      "resources": ["maps"],
+      "exceptUserAgent": "^Congress/([2-9]|\\d\\d|1\\.(1[2-9]|[2-9]\\d|\\d\\d\\d|11\\.([2-9]|1\\d)))",
+      "omit": ["c3nav.positioning"]
+    }
+  ]
+}

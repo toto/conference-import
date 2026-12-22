@@ -25,6 +25,10 @@ The served HTTP API is specified in [doc/server-api.md](doc/server-api.md) with 
 machine-readable [OpenAPI 3.1 spec](doc/openapi.yaml). Use these to build clients or a
 compatible server.
 
+To change responses for specific clients (by `User-Agent`), pass
+`--response-filters <filters.json>`. See [doc/response-filters.md](doc/response-filters.md),
+which also covers nginx caching.
+
 ### Debug server for app development
 
 `--debug-serve` serves the same API from importer output files or API event URLs,
