@@ -920,10 +920,11 @@ components:
     C3NavPositioning:
       type: object
       description: >-
-        Beacon positioning. Absent when the instance offers none; clients should
-        then hide "locate me". Range all major/minor pairs under each UUID and
+        Beacon positioning. Absent when the instance offers none. Clients should
+        hide "locate me" and not range beacons when this is absent or
+        `location_enabled` is not true. Otherwise range all major/minor pairs under each UUID and
         POST the results to `locate_url` with `api_headers`.
-      required: [locate_url, ibeacon_uuids]
+      required: [locate_url, ibeacon_uuids, location_enabled]
       properties:
         locate_url:
           type: string
@@ -938,6 +939,10 @@ components:
           items:
             type: string
             pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        location_enabled:
+          type: boolean
+          default: false
+          description: Whether location is enabled for this map. May be false even though UUIDs are listed.
     C3NavFloor:
       type: object
       required: [id, slug, level_index, label_en, order_index]

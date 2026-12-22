@@ -92,6 +92,7 @@ test("normalizes iBeacon positioning: lowercases, deduplicates and defaults loca
   expect(map.c3nav.positioning).toEqual({
     locate_url: "https://maps.example.test/congress/api/v2/positioning/locate/",
     ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0", "6d4e4bb0-1e8f-4f8b-9c6a-2b5c8e3d7f10"],
+    location_enabled: false,
   });
   expect(input.c3nav.positioning?.ibeacon_uuids).toHaveLength(3);
   expect(normalizeMap(descriptor, "test")).not.toHaveProperty("c3nav.positioning");
@@ -99,6 +100,13 @@ test("normalizes iBeacon positioning: lowercases, deduplicates and defaults loca
     locate_url: "https://api.example.test/locate", ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"],
   } } }, "test") as C3NavMap;
   expect(explicit.c3nav.positioning?.locate_url).toBe("https://api.example.test/locate");
+});
+
+test.each([[undefined, false], [false, false], [true, true]])("normalizes location_enabled %p to %p", (location_enabled, expected) => {
+  const map = normalizeMap({ ...descriptor, c3nav: { ...descriptor.c3nav, positioning: {
+    ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"], location_enabled,
+  } } }, "test") as C3NavMap;
+  expect(map.c3nav.positioning?.location_enabled).toBe(expected);
 });
 
 test.each([
@@ -121,6 +129,7 @@ test.each([
   [{ positioning: {} }, /ibeacon_uuids/],
   [{ positioning: { ibeacon_uuids: Array.from({ length: 21 }, (_, i) => `a142621a-2f42-09b3-245b-${String(i).padStart(12, "0")}`) } }, /at most 20/],
   [{ positioning: { ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"], locate_url: "ftp://example.test/" } }, /locate_url/],
+  [{ positioning: { ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"], location_enabled: "true" } }, /location_enabled/],
 ])("rejects invalid c3nav configuration %j", (override, error) => {
   expect(() => normalizeMap({ ...descriptor, c3nav: { ...descriptor.c3nav, ...override } } as C3NavMapConfiguration, "test")).toThrow(error);
 });
@@ -223,6 +232,7 @@ test("39C3 exposes all verified main and intermediate levels alongside existing 
   expect(map.c3nav.positioning).toEqual({
     locate_url: "https://39c3.c3nav.de/api/v2/positioning/locate/",
     ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"],
+    location_enabled: false,
   });
   const app = buildApp(new Map([["39c3", new EventDataStore(data)]]));
   const server = await new Promise<http.Server>((resolve, reject) => {

@@ -340,7 +340,7 @@ expressed yet, because the iOS client rejects them (see [§8](#8-ios-client-conf
 - The `c3nav` object always contains all six connection fields: `base_url`, `api_base_url`,
   `api_headers` (only ever `{"X-API-Key": "anonymous"}`), `levels_url`, `map_settings_url`
   and `location_url_template`. It can also contain `floors[]`, `default_level_id`,
-  `location_id_to_slug` and `positioning` (`{locate_url, ibeacon_uuids[]}`). Client behavior is described in [`api.md#c3nav-maps`](./api.md#c3nav-maps).
+  `location_id_to_slug` and `positioning` (`{locate_url, ibeacon_uuids[], location_enabled}`). Client behavior is described in [`api.md#c3nav-maps`](./api.md#c3nav-maps).
 - Clients MUST skip maps whose `provider` they don't know. Servers MAY add new providers.
 
 ---
