@@ -102,6 +102,16 @@ test("normalizes iBeacon positioning: lowercases, deduplicates and defaults loca
   expect(explicit.c3nav.positioning?.locate_url).toBe("https://api.example.test/locate");
 });
 
+test("allows empty iBeacon UUIDs while location is off, as in the 40C3 configuration", () => {
+  const config = JSON.parse(readFileSync("importer-config/config-40c3.json", "utf8"));
+  const map = normalizeMap(config.maps[0], "40c3") as C3NavMap;
+  expect(map.c3nav.positioning).toEqual({
+    locate_url: "https://40c3.c3nav.de/api/v2/positioning/locate/",
+    ibeacon_uuids: [],
+    location_enabled: false,
+  });
+});
+
 test.each([[undefined, false], [false, false], [true, true]])("normalizes location_enabled %p to %p", (location_enabled, expected) => {
   const map = normalizeMap({ ...descriptor, c3nav: { ...descriptor.c3nav, positioning: {
     ibeacon_uuids: ["a142621a-2f42-09b3-245b-e1ac6356e9b0"], location_enabled,
@@ -124,7 +134,7 @@ test.each([
   [{ default_level_id: 999 }, /configured floor/],
   [{ positioning: { ibeacon_uuids: ["not-a-uuid"] } }, /invalid iBeacon UUID/],
   [{ positioning: { ibeacon_uuids: ["a142621a2f4209b3245be1ac6356e9b0"] } }, /invalid iBeacon UUID/],
-  [{ positioning: { ibeacon_uuids: [] } }, /ibeacon_uuids/],
+  [{ positioning: { ibeacon_uuids: [], location_enabled: true } }, /location_enabled requires ibeacon_uuids/],
   [{ positioning: { ibeacon_uuids: "a142621a-2f42-09b3-245b-e1ac6356e9b0" } }, /ibeacon_uuids/],
   [{ positioning: {} }, /ibeacon_uuids/],
   [{ positioning: { ibeacon_uuids: Array.from({ length: 21 }, (_, i) => `a142621a-2f42-09b3-245b-${String(i).padStart(12, "0")}`) } }, /at most 20/],

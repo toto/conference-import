@@ -62,6 +62,10 @@
       "disabled": true,
       "c3nav": {
         "base_url": "https://40c3.c3nav.de/",
+        "positioning": {
+          "ibeacon_uuids": [],
+          "location_enabled": false
+        },
         "default_level_id": 2,
         "floors": [
           {

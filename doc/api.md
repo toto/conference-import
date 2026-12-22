@@ -585,7 +585,8 @@ the beacon layout is not published here. `locate_url` defaults to
 `<api_base_url>positioning/locate/`. `location_enabled` says whether
 location is switched on for this map. It is always present in normalized output
 and is `false` unless the event's configuration sets it to `true`, so UUIDs may
-be published while location is still off. When `positioning` is absent or
+be published while location is still off. `ibeacon_uuids` may be empty while location
+is off, for example before the venue's UUIDs are known. When `positioning` is absent or
 `location_enabled` is not `true`, do not range beacons and hide any "locate me"
 feature.
 
