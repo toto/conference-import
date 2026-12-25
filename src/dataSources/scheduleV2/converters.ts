@@ -389,12 +389,16 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
   if (typeof config.alternateSessionBase === "string") {
     const slug = json.slug ?? json.url.split('/').filter(part => part.length > 0).pop();
     if (slug) {
-      links.push({
-        url: `${config.alternateSessionBase}${slug}`,
-        type: "session-alternate",
-        title,
-        service: "web",
-      });
+      const url = `${config.alternateSessionBase}${slug}`;
+      // Also add the URL with a trailing slash to work around an app bug
+      for (const alternateUrl of [url, `${url}/`]) {
+        links.push({
+          url: alternateUrl,
+          type: "session-alternate",
+          title,
+          service: "web",
+        });
+      }
     }
   }
 

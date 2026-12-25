@@ -52,12 +52,15 @@ describe("schedule v2", () => {
     expect(session.will_be_recorded).toBe(true);
     expect(session.subconference).toBeUndefined();
     expect(session.cancelled).toBeUndefined();
-    expect(session.links).toContainEqual({
-      url: "https://fahrplan.events.ccc.de/congress/2026/fahrplan/event/40c3-opening-ceremony",
-      type: "session-alternate",
-      title: session.title,
-      service: "web",
-    });
+    const alternateUrl = "https://fahrplan.events.ccc.de/congress/2026/fahrplan/event/40c3-opening-ceremony";
+    expect(session.links.filter(l => l.type === "session-alternate")).toEqual(
+      [alternateUrl, `${alternateUrl}/`].map(url => ({
+        url,
+        type: "session-alternate",
+        title: session.title,
+        service: "web",
+      }))
+    );
   });
 
   it("parses tracks with light and dark colors", () => {
