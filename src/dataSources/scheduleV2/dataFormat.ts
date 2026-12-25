@@ -30,7 +30,8 @@ export interface ScheduleV2DataSourceFormat extends DataSourceFormat {
 
   /* Base URL for alternate session links.
   E.g. https://fahrplan.events.ccc.de/congress/2026/fahrplan/event/
-  The slug of the event will be appended as alternate. Needs to end in a `/` */
+  The slug of the event will be appended as alternate, once without and once with
+  a trailing `/` (works around an app bug). Needs to end in a `/` */
   alternateSessionBase?: string;
 
   /* VOC Streams and recordings */
