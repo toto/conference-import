@@ -10,7 +10,11 @@ export interface Event {
   url: string
   hashtag?: string
   locations: EventLocation[]
+  /** Custom per-event configuration for clients, e.g. `{"c3hub": "https://…"}`. */
+  configuration?: EventConfiguration
 }
+
+export type EventConfiguration = Record<string, string | number>;
 
 export interface EventLocation {
   label: string

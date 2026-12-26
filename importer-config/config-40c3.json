@@ -18,7 +18,10 @@
       }
     ],
     "hashtag": "40C3",
-    "url": "https://events.ccc.de/congress/2026/"
+    "url": "https://events.ccc.de/congress/2026/",
+    "configuration": {
+      "c3hub": "https://api.events.ccc.de/congress/2026/"
+    }
   },
   "days": [
     {

@@ -268,7 +268,9 @@ Required fields are in **bold**. For types and the full list, see `openapi.yaml`
 
 **Event**: **`type`**, **`id`**, **`label`** (short, e.g. `39C3`), **`title`**,
 **`date`** (`[first, last]`, both inclusive), **`url`**, **`locations[]`**
-(`{label, timezone, coords: [lat, lon]}`), `hashtag` (without `#`).
+(`{label, timezone, coords: [lat, lon]}`), `hashtag` (without `#`), `configuration`
+(object of custom per-event settings; values are strings or numbers, e.g.
+`{"c3hub": "https://api.events.ccc.de/congress/2026/"}`).
 
 **Session**: **`type`**, **`id`**, **`event`**, **`title`**, **`abstract`**,
 **`description`**, **`url`**, **`track`**, **`lang`**, **`speakers[]`**,

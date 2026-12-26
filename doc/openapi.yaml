@@ -590,6 +590,16 @@ components:
           maxItems: 2
         url: { type: string, format: uri }
         hashtag: { type: string, description: Without leading `#`. }
+        configuration:
+          type: object
+          description: >-
+            Custom per-event configuration for clients. Keys are free-form; known keys:
+            `c3hub` (base URL of the event's c3hub API, with trailing slash, e.g. `https://api.events.ccc.de/congress/2026/`; endpoints such as `events/` and `rooms/` are relative to it).
+          additionalProperties:
+            oneOf:
+              - { type: string }
+              - { type: number }
+          example: { c3hub: 'https://api.events.ccc.de/congress/2026/' }
         locations:
           type: array
           items: { $ref: '#/components/schemas/EventLocation' }
