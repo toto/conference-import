@@ -453,6 +453,7 @@
     "poiSources": [],
     "fakeVideos": {},
     "minimumSessionDurationMinutes": 15,
-    "maximumSessionDurationMinutes": 720
+    "maximumSessionDurationMinutes": 720,
+    "recommendationsSource": "https://data.conference.systems/7AE983E7/40c3-recommendations.json"
   }
 }
