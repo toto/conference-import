@@ -17,6 +17,16 @@ export function mkId(str: string): string {
 	return str.trim().replace(/[^A-Za-z0-9_-]+/g, '-').toLowerCase();
 }
 
+/** Matches the tail of a link whose target is itself a link: `]([url](https://example.com))`.
+ *  The URL may contain balanced parentheses. */
+const NESTED_LINK_TARGET_REGEX = /\]\(\[[^[\]]*\]\((https?:\/\/[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)\)\)/g;
+
+/** Repairs markdown links pasted into the target of another link,
+ *  e.g. `[Title]([url](https://example.com))` becomes `[Title](https://example.com)`. */
+export function repairNestedMarkdownLinks(markdown: string): string {
+  return markdown.replace(NESTED_LINK_TARGET_REGEX, (_match, url: string) => `](${url})`);
+}
+
 export function colorArrayFromHex(str: string): [number, number, number, number] | null {
   if (str.charAt(0) !== "#" || str.length !== 7) return null; 
   const result: [number, number, number, number] = [0,0,0,1]
