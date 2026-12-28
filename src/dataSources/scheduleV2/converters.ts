@@ -2,7 +2,7 @@ import { URL } from 'url';
 import * as moment from 'moment-timezone';
 import * as ConferenceModel from "../../models";
 import { English, languageFromIsoCode } from "../rp/language";
-import { colorArrayFromHex, mkId } from "../util";
+import { colorArrayFromHex, mkId, repairNestedMarkdownLinks } from "../util";
 import type { ScheduleV2DataSourceFormat } from "./dataFormat";
 
 /**
@@ -440,8 +440,8 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
     event: config.eventId,
     title,
     subtitle,
-    abstract: localizedString(json.abstract, preferredLanguages) ?? "",
-    description: localizedString(json.description, preferredLanguages) ?? "",
+    abstract: repairNestedMarkdownLinks(localizedString(json.abstract, preferredLanguages) ?? ""),
+    description: repairNestedMarkdownLinks(localizedString(json.description, preferredLanguages) ?? ""),
     description_format: "markdown",
     url: json.url,
     track,
@@ -505,7 +505,7 @@ export function speakersFromJson(data: ScheduleV2Data, config: ScheduleV2DataSou
       event: config.eventId,
       photo: person.avatar?.url ? absoluteUrl(person.avatar.url, baseUrl) : undefined,
       url: person.url ?? null,
-      biography: person.biography ?? undefined,
+      biography: person.biography ? repairNestedMarkdownLinks(person.biography) : undefined,
       biography_format: "markdown",
       links,
       sessions,
