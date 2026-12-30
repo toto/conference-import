@@ -155,6 +155,14 @@ export function mergeMaps(maps: MapConfiguration[], eventId: string): Conference
   return Array.from(result.values());
 }
 
+function originOf(url: string): string | undefined {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return undefined;
+  }
+}
+
 export function addMapNavigationLinks(sessions: Session[], maps: ConferenceMap[]): void {
   const c3navMaps = maps.filter((map): map is C3NavMap => map.provider === "c3nav");
   for (const session of sessions) {
@@ -164,7 +172,12 @@ export function addMapNavigationLinks(sessions: Session[], maps: ConferenceMap[]
       if (!mapping || !Object.prototype.hasOwnProperty.call(mapping, session.location.id)) continue;
       const slug = mapping[session.location.id];
       const url = map.c3nav.location_url_template.replace("{slug}", encodeURIComponent(slug));
-      if (session.links.some(link => link.url === url)) continue;
+      // The mapped link replaces other links into the same c3nav instance
+      // (e.g. the schedule's own `c3nav (room)` links), so there is only one
+      const origin = originOf(url);
+      const existing = session.links.find(link => link.url === url);
+      session.links = session.links.filter(link => link === existing || !origin || originOf(link.url) !== origin);
+      if (existing) continue;
       session.links.unshift({ url, type: "session-link", title: `C3Nav: ${session.location.label_en}`, service: "web" });
     }
   }

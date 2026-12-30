@@ -162,6 +162,24 @@ test("navigation is optional, encodes slugs and never duplicates existing links"
   expect(unmapped.links).toEqual([]);
 });
 
+test("the mapped link replaces other links into the same c3nav instance", () => {
+  const map = normalizeMap(descriptor, "test");
+  const other = { url: "https://example.org/", type: "session-link", title: "Other", service: "web" } as const;
+  const talk = session();
+  talk.links = [
+    { url: "https://maps.example.test/l/inspect", type: "session-link", title: "c3nav (inspect)", service: "web" },
+    other,
+  ];
+  addMapNavigationLinks([talk], [map]);
+  expect(talk.links.map(link => link.url)).toEqual(["https://maps.example.test/congress/l/hall-1/", other.url]);
+
+  // sessions in unmapped rooms keep the schedule's c3nav link
+  const unmapped = { ...session(), location: { id: "other", label_en: "Other" } };
+  unmapped.links = [{ url: "https://maps.example.test/l/other", type: "session-link", title: "c3nav (other)", service: "web" }];
+  addMapNavigationLinks([unmapped], [map]);
+  expect(unmapped.links).toHaveLength(1);
+});
+
 test("disabled is an optional boolean on every provider and passes through unchanged", () => {
   expect(normalizeMap({ ...staticMap, disabled: true }, "test")).toMatchObject({ disabled: true });
   expect(normalizeMap({ ...descriptor, disabled: false }, "test")).toMatchObject({ disabled: false });

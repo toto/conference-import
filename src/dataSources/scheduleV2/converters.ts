@@ -17,9 +17,10 @@ export interface ScheduleV2Image {
 }
 
 export interface ScheduleV2Reference {
-  type?: "SLIDES" | "PAPER" | "WEB" | "BLOG" | "ARTICLE" | "BOOK" | "MEDIA" | "RELATED" | "FEEDBACK" | "ORIGIN" | "ACTIVITYPUB" | "ATPROTO"
+  type?: "SLIDES" | "PAPER" | "WEB" | "BLOG" | "ARTICLE" | "BOOK" | "MEDIA" | "RELATED" | "FEEDBACK" | "ORIGIN" | "ACTIVITYPUB" | "ATPROTO" | "INTERPRETATION"
   url: string
   title?: string
+  languages?: string[]
   service?: "MASTODON" | "VOCTOWEB" | "PEERTUBE" | "FORGEJO" | "GITLAB"
 }
 
@@ -157,6 +158,26 @@ export function absoluteUrl(url: string, baseUrl: string | undefined): string {
   } catch {
     return url;
   }
+}
+
+/** Whether a schedule link is dropped by the source's `ignoredLinks` config */
+export function isIgnoredReference(reference: ScheduleV2Reference, url: string, config: ScheduleV2DataSourceFormat): boolean {
+  const ignored = config.ignoredLinks;
+  if (!ignored) return false;
+  if (reference.type && ignored.types?.includes(reference.type)) return true;
+  if (ignored.hosts?.length) {
+    let host: string;
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch {
+      return false;
+    }
+    return ignored.hosts.some(h => {
+      const ignoredHost = h.toLowerCase();
+      return host === ignoredHost || host.endsWith(`.${ignoredHost}`);
+    });
+  }
+  return false;
 }
 
 function serviceForReference(reference: ScheduleV2Reference): ConferenceModel.Link["service"] {
@@ -371,6 +392,7 @@ export function sessionFromJson(json: ScheduleV2Event, context: SessionContext, 
   for (const reference of [...(json.links ?? []), ...(json.attachments ?? [])]) {
     if (!reference.url) continue;
     const url = absoluteUrl(reference.url, context.baseUrl);
+    if (isIgnoredReference(reference, url, config)) continue;
     if (reference.type === "FEEDBACK") {
       // only add feedback after session is done
       if (end && now.isAfter(end)) {
@@ -491,11 +513,13 @@ export function speakersFromJson(data: ScheduleV2Data, config: ScheduleV2DataSou
 
     const links: ConferenceModel.Link[] = (person.links ?? [])
       .filter(l => l.url)
-      .map(l => ({
-        url: absoluteUrl(l.url, baseUrl),
+      .map(l => ({ reference: l, url: absoluteUrl(l.url, baseUrl) }))
+      .filter(({ reference, url }) => !isIgnoredReference(reference, url, config))
+      .map(({ reference, url }) => ({
+        url,
         type: 'speaker-link',
-        title: l.title ?? l.url,
-        service: serviceForReference(l),
+        title: reference.title ?? reference.url,
+        service: serviceForReference(reference),
       }));
 
     result.set(person.guid, {

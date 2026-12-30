@@ -193,6 +193,39 @@ describe("schedule v2", () => {
     expect(speakers.every(s => s.sessions.every(m => [OPENING, TALK].includes(m.id)))).toBe(true);
   });
 
+  it("drops links matching ignoredLinks", () => {
+    const data: ScheduleV2Data = JSON.parse(JSON.stringify(fixture));
+    const event = data.schedule.events.find(e => e.guid === OPENING)!;
+    event.links = [
+      ...(event.links ?? []),
+      { type: "INTERPRETATION", url: "https://audio.c3lingo.org/#Saal_1_1_DE_EN", title: "Interpretation (en, audio)", languages: ["en"] },
+      { type: "INTERPRETATION", url: "https://streaming.media.ccc.de/40c3/access#l=eng&c=1", title: "Interpretation (en, video)", languages: ["en"] },
+      { type: "WEB", url: "https://notc3lingo.org/", title: "Not c3lingo" },
+    ];
+    const person = data.schedule.persons!.find(p => p.guid === "79c9a1f8-a33a-5629-8635-d85f5d7102ae")!;
+    person.links = [{ type: "WEB", url: "https://c3lingo.org/", title: "c3lingo" }, { type: "WEB", url: "https://example.org/", title: "Example" }];
+
+    const urls = (c: ScheduleV2DataSourceFormat) => {
+      const parsed = parseScheduleV2(JSON.parse(JSON.stringify(data)), c);
+      return {
+        session: parsed.sessions.find(s => s.id === OPENING)!.links.map(l => l.url),
+        speaker: parsed.speakers.find(s => s.id === person.guid)!.links.map(l => l.url),
+      };
+    };
+
+    // nothing is dropped without config
+    expect(urls(config).session).toEqual(expect.arrayContaining(["https://audio.c3lingo.org/#Saal_1_1_DE_EN", "https://notc3lingo.org/"]));
+
+    const byHost = urls({ ...config, ignoredLinks: { hosts: ["c3lingo.org"] } });
+    expect(byHost.session).not.toContain("https://audio.c3lingo.org/#Saal_1_1_DE_EN");
+    expect(byHost.session).toEqual(expect.arrayContaining(["https://streaming.media.ccc.de/40c3/access#l=eng&c=1", "https://notc3lingo.org/"]));
+    expect(byHost.speaker).toEqual(["https://example.org/"]);
+
+    const byType = urls({ ...config, ignoredLinks: { types: ["INTERPRETATION"] } });
+    expect(byType.session.filter(u => u.includes("Saal_1") || u.includes("#l=eng"))).toEqual([]);
+    expect(byType.session).toContain("https://notc3lingo.org/");
+  });
+
   it("adds c3nav links", () => {
     const { sessions } = parse({
       ...config,

@@ -76,4 +76,15 @@ export interface ScheduleV2DataSourceFormat extends DataSourceFormat {
    * Remove (or set to `false`) once the apps handle these sessions.
    */
   omitDayForSessionsWithoutLocation?: boolean;
+
+  /**
+   * Links from the schedule (event `links`/`attachments` and person `links`) to drop
+   * on import. A link is dropped if it matches any of the given criteria.
+   */
+  ignoredLinks?: {
+    /** Reference types, e.g. `INTERPRETATION` */
+    types?: string[];
+    /** Hosts; also matches subdomains, e.g. `c3lingo.org` matches `audio.c3lingo.org` */
+    hosts?: string[];
+  };
 }

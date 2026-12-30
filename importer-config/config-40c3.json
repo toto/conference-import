@@ -182,6 +182,11 @@
       "eventId": "40c3",
       "disabled": false,
       "omitDayForSessionsWithoutLocation": true,
+      "ignoredLinks": {
+        "hosts": [
+          "c3lingo.org"
+        ]
+      },
       "timezone": "Europe/Berlin",
       "scheduleURL": "https://fahrplan.events.ccc.de/congress/2026/schedules/schedule.v2.json",
       "alternateSessionBase": "https://fahrplan.events.ccc.de/congress/2026/fahrplan/event/",
