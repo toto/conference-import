@@ -183,6 +183,9 @@
       "disabled": false,
       "omitDayForSessionsWithoutLocation": true,
       "ignoredLinks": {
+        "types": [
+          "INTERPRETATION"
+        ],
         "hosts": [
           "c3lingo.org"
         ]
