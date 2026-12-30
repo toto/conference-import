@@ -88,6 +88,11 @@ instead of failing the import.
 session without a `location` is exported without a `day`, even when its day is
 known. Remove it once the apps handle these sessions (enabled for 40C3).
 
+`ignoredLinks` drops links (session `links`/`attachments` and speaker links) from
+the import, matched by reference `types` (e.g. `INTERPRETATION`) or by `hosts`
+(subdomains included). 40C3 ignores c3lingo links for now:
+`"ignoredLinks": { "hosts": ["c3lingo.org"] }`.
+
 ## c3nav indoor maps
 
 Add a top-level `maps` array to any event configuration, independently of its
@@ -134,4 +139,6 @@ sessions from any schedule format. For scheduleJSON and scheduleV2 it takes prec
 legacy `sources[].c3nav` mappings for the same location; other legacy mappings
 continue to work. Existing identical links are not duplicated. Existing
 source-level maps remain supported. Identical duplicate map IDs are coalesced;
-conflicting descriptors fail the import rather than silently replacing a map.
+conflicting descriptors fail the import rather than silently replacing a map. A mapped room link replaces
+other session links into the same c3nav instance (e.g. the schedule's own
+`c3nav (room)` links); sessions in unmapped rooms keep those.
