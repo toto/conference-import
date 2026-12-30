@@ -90,8 +90,9 @@ known. Remove it once the apps handle these sessions (enabled for 40C3).
 
 `ignoredLinks` drops links (session `links`/`attachments` and speaker links) from
 the import, matched by reference `types` (e.g. `INTERPRETATION`) or by `hosts`
-(subdomains included). 40C3 ignores c3lingo links for now:
-`"ignoredLinks": { "hosts": ["c3lingo.org"] }`.
+(subdomains included). 40C3 ignores interpretation links (c3lingo audio and
+interpretation video streams) and any other c3lingo links for now:
+`"ignoredLinks": { "types": ["INTERPRETATION"], "hosts": ["c3lingo.org"] }`.
 
 ## c3nav indoor maps
 
